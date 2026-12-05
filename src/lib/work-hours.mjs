@@ -97,6 +97,22 @@ export function parseMoneyToCents(input) {
 }
 
 /**
+ * Een aantal uren, zoals normuren: 8, 7,6, 7:36, 7u36 of 40 uur. Geeft hele minuten,
+ * null voor leeg en NaN voor ongeldig.
+ */
+export function parseHoursAmount(input) {
+  const value = clean(input).replace(/\s*(?:uur|u|h)$/, '');
+  if (value === '') return null;
+  const hm = value.match(/^(\d{1,3})\s*(?::|u|uur|h)\s*(\d{2})\s*(?:m|min)?$/);
+  if (hm) {
+    const minutes = Number(hm[2]);
+    return minutes > 59 ? NaN : Number(hm[1]) * 60 + minutes;
+  }
+  const hours = parseNumber(value);
+  return hours === null || Number.isNaN(hours) ? hours : Math.round(hours * 60);
+}
+
+/**
  * Uren (decimaal toegestaan) plus minuten naar hele minuten.
  * Lege velden tellen als 0; zijn beide leeg, dan is de regel leeg (null).
  */

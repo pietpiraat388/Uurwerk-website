@@ -12,6 +12,7 @@ import {
   hoursAndMinutes,
   minutesToDecimal,
   parseClock,
+  parseHoursAmount,
   parseMoneyToCents,
   parseNumber,
   parsePause,
@@ -175,6 +176,18 @@ test('hours and minutes fields, with decimal hours', () => {
   assert.equal(hoursAndMinutes('', ''), null);
   assert.ok(Number.isNaN(hoursAndMinutes('7:45', '')));
   assert.ok(Number.isNaN(hoursAndMinutes('7', '4,5')));
+});
+
+test('norm hours as whole, decimal or hours:minutes', () => {
+  assert.equal(parseHoursAmount('8'), 480);
+  assert.equal(parseHoursAmount('40 uur'), 2400);
+  assert.equal(parseHoursAmount('7,6'), 456);
+  assert.equal(parseHoursAmount('7:36'), 456);
+  assert.equal(parseHoursAmount('7u36'), 456);
+  assert.equal(parseHoursAmount('38u'), 2280);
+  assert.equal(parseHoursAmount(''), null);
+  assert.ok(Number.isNaN(parseHoursAmount('7:75')));
+  assert.ok(Number.isNaN(parseHoursAmount('acht')));
 });
 
 test('numbers and money in Dutch and English notation', () => {
