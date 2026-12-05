@@ -1,0 +1,1740 @@
+---
+import Icon from './Icon.astro';
+
+const WEEKDAYS = ['Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag'];
+---
+
+<section class="calc" id="rekenmachine" aria-label="Urencalculator" data-calculator>
+  <div class="calc-tabs" role="tablist" aria-label="Kies een berekening">
+    <button type="button" role="tab" id="tab-werk" aria-controls="werkuren" aria-selected="true" data-tab="werk">
+      <Icon name="calculator" size={17} /><span>Werkuren<span class="tab-extra"> per dag of week</span></span>
+    </button>
+    <button type="button" role="tab" id="tab-optellen" aria-controls="tijd-optellen" aria-selected="false" tabindex="-1" data-tab="optellen">
+      <Icon name="plus" size={17} /><span>Tijd optellen<span class="tab-extra"> of aftrekken</span></span>
+    </button>
+  </div>
+
+  <div class="calc-panel" role="tabpanel" id="werkuren" aria-labelledby="tab-werk" data-panel="werk">
+    <div class="calc-grid">
+      <form class="calc-form" data-form="werk" novalidate>
+        <div class="row-head day-grid" aria-hidden="true">
+          <span>Dag</span><span>Begin</span><span>Eind</span><span>Pauze (min)</span><span class="num">Gewerkt</span><span></span>
+        </div>
+        <div class="rows" data-list="werk">
+          {WEEKDAYS.map((label, index) => (
+            <div class="day day-grid" role="group" aria-label={label} data-row>
+              <div class="field field-label">
+                <label class="field-name" for={`dag-${index + 1}-label`}>Dag</label>
+                <input id={`dag-${index + 1}-label`} data-field="label" type="text" value={label} maxlength="40" autocomplete="off" spellcheck="false" />
+              </div>
+              <div class="field">
+                <label class="field-name" for={`dag-${index + 1}-start`}>Begin</label>
+                <input id={`dag-${index + 1}-start`} data-field="start" type="text" inputmode="decimal" placeholder="08:30" maxlength="6" autocomplete="off" aria-describedby={`dag-${index + 1}-msg`} />
+              </div>
+              <div class="field">
+                <label class="field-name" for={`dag-${index + 1}-end`}>Eind</label>
+                <input id={`dag-${index + 1}-end`} data-field="end" type="text" inputmode="decimal" placeholder="17:00" maxlength="6" autocomplete="off" aria-describedby={`dag-${index + 1}-msg`} />
+              </div>
+              <div class="field">
+                <label class="field-name" for={`dag-${index + 1}-pause`}>Pauze <span class="unit-hint">(min)</span></label>
+                <input id={`dag-${index + 1}-pause`} data-field="pause" type="text" inputmode="numeric" placeholder="0" maxlength="5" autocomplete="off" aria-describedby={`dag-${index + 1}-msg`} />
+              </div>
+              <div class="row-total">
+                <span class="field-name" aria-hidden="true">Gewerkt</span>
+                <output data-out="row" for={`dag-${index + 1}-start dag-${index + 1}-end dag-${index + 1}-pause`}>–</output>
+                <span class="row-extra" data-out="row-extra"></span>
+              </div>
+              <button type="button" class="row-remove" data-action="remove" aria-label={`${label} verwijderen`}><Icon name="x" size={18} /></button>
+              <p class="row-msg" id={`dag-${index + 1}-msg`} data-out="msg"></p>
+            </div>
+          ))}
+        </div>
+
+        <div class="row-tools">
+          <button type="button" class="tool-btn" data-action="add"><Icon name="plus" size={16} />Dag toevoegen</button>
+          <button type="button" class="tool-btn" data-action="copy-first"><Icon name="copy" size={16} />Eerste dag naar lege dagen</button>
+          <button type="button" class="tool-btn tool-quiet" data-action="clear">Alles wissen</button>
+        </div>
+        <p class="calc-hint">Typ tijden zoals <kbd>8:30</kbd>, <kbd>8.30</kbd> of <kbd>830</kbd>. Ligt de eindtijd vóór de begintijd, dan telt de dienst door na middernacht.</p>
+
+        <fieldset class="options">
+          <legend>Overuren en bedrag <span>optioneel</span></legend>
+          <div class="options-grid">
+            <div class="field">
+              <label class="option-name" for="werk-norm">Normuren</label>
+              <div class="affix">
+                <input id="werk-norm" data-option="norm" type="text" inputmode="decimal" placeholder="8" maxlength="6" autocomplete="off" aria-describedby="werk-options-msg" />
+                <span class="affix-text" aria-hidden="true">uur</span>
+              </div>
+            </div>
+            <fieldset class="field segmented-field">
+              <legend class="option-name">Norm geldt per</legend>
+              <div class="segmented">
+                <label><input type="radio" name="werk-per" value="dag" data-option="per" checked /><span>dag</span></label>
+                <label><input type="radio" name="werk-per" value="week" data-option="per" /><span>week</span></label>
+              </div>
+            </fieldset>
+            <div class="field">
+              <label class="option-name" for="werk-rate">Uurtarief of uurloon</label>
+              <div class="affix affix-prefix">
+                <span class="affix-text" aria-hidden="true">€</span>
+                <input id="werk-rate" data-option="rate" type="text" inputmode="decimal" placeholder="0,00" maxlength="10" autocomplete="off" aria-describedby="werk-options-msg" />
+              </div>
+            </div>
+            <div class="field">
+              <label class="option-name" for="werk-pct">Overuren betaald tegen</label>
+              <div class="affix">
+                <input id="werk-pct" data-option="pct" type="text" inputmode="decimal" placeholder="100" maxlength="5" autocomplete="off" aria-describedby="werk-options-msg" />
+                <span class="affix-text" aria-hidden="true">%</span>
+              </div>
+            </div>
+          </div>
+          <p class="row-msg options-msg" id="werk-options-msg" data-out="options-msg"></p>
+        </fieldset>
+      </form>
+
+      <div class="result" id="werk-resultaat" data-result="werk">
+        <p class="result-label">Totaal gewerkt</p>
+        <p class="result-total"><span data-out="total">0:00</span><span class="result-unit">uur</span></p>
+        <p class="result-decimal"><strong data-out="decimal">0,00</strong> uur in decimalen</p>
+        <dl class="result-list">
+          <div><dt>Dagen</dt><dd data-out="count">0</dd></div>
+          <div><dt>Gemiddeld per dag</dt><dd data-out="average">0:00</dd></div>
+          <div hidden data-show="norm"><dt data-out="overtime-label">Overuren</dt><dd data-out="overtime"></dd></div>
+          <div hidden data-show="shortfall"><dt>Onder de norm</dt><dd data-out="shortfall"></dd></div>
+          <div hidden data-show="pay" class="result-pay"><dt>Bruto bedrag</dt><dd data-out="pay"></dd></div>
+          <div hidden data-show="pay-split" class="result-sub"><dt data-out="pay-split-label">waarvan overuren</dt><dd data-out="pay-split"></dd></div>
+        </dl>
+        <div class="result-actions">
+          <button type="button" class="tool-btn" data-action="copy-result"><Icon name="copy" size={16} />Kopiëren</button>
+          <button type="button" class="tool-btn" data-action="share"><Icon name="link" size={16} />Link delen</button>
+          <button type="button" class="tool-btn" data-action="print"><Icon name="printer" size={16} />Printen</button>
+        </div>
+        <p class="result-feedback" role="status" data-out="feedback"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="calc-panel" role="tabpanel" id="tijd-optellen" aria-labelledby="tab-optellen" data-panel="optellen" hidden>
+    <div class="calc-grid">
+      <form class="calc-form" data-form="optellen" novalidate>
+        <div class="row-head sum-grid" aria-hidden="true">
+          <span></span><span>Uren</span><span>Minuten</span><span class="num">Tijd</span><span></span>
+        </div>
+        <div class="rows" data-list="optellen">
+          {[1, 2].map((index) => (
+            <div class="sum-row sum-grid" role="group" aria-label={`Regel ${index}`} data-row>
+              <div class="field field-sign">
+                <label class="field-name" for={`tijd-${index}-sign`}>Bewerking</label>
+                <select id={`tijd-${index}-sign`} data-field="sign">
+                  <option value="1">+</option>
+                  <option value="-1">−</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-name" for={`tijd-${index}-hours`}>Uren</label>
+                <input id={`tijd-${index}-hours`} data-field="hours" type="text" inputmode="decimal" placeholder="0" maxlength="8" autocomplete="off" aria-describedby={`tijd-${index}-msg`} />
+              </div>
+              <div class="field">
+                <label class="field-name" for={`tijd-${index}-minutes`}>Minuten</label>
+                <input id={`tijd-${index}-minutes`} data-field="minutes" type="text" inputmode="numeric" placeholder="0" maxlength="6" autocomplete="off" aria-describedby={`tijd-${index}-msg`} />
+              </div>
+              <div class="row-total">
+                <span class="field-name" aria-hidden="true">Tijd</span>
+                <output data-out="row" for={`tijd-${index}-hours tijd-${index}-minutes`}>–</output>
+              </div>
+              <button type="button" class="row-remove" data-action="remove" aria-label={`Regel ${index} verwijderen`}><Icon name="x" size={18} /></button>
+              <p class="row-msg" id={`tijd-${index}-msg`} data-out="msg"></p>
+            </div>
+          ))}
+        </div>
+        <div class="row-tools">
+          <button type="button" class="tool-btn" data-action="add"><Icon name="plus" size={16} />Regel toevoegen</button>
+          <button type="button" class="tool-btn tool-quiet" data-action="clear">Alles wissen</button>
+        </div>
+        <p class="calc-hint">Vul uren en minuten in, of decimale uren zoals <kbd>7,75</kbd>. Met één regel reken je zo ook om tussen uren:minuten en decimalen.</p>
+      </form>
+
+      <div class="result" id="optellen-resultaat" data-result="optellen">
+        <p class="result-label">Uitkomst</p>
+        <p class="result-total"><span data-out="total">0:00</span><span class="result-unit">uur</span></p>
+        <p class="result-decimal"><strong data-out="decimal">0,00</strong> uur in decimalen</p>
+        <dl class="result-list">
+          <div><dt>In minuten</dt><dd data-out="minutes">0</dd></div>
+          <div hidden data-show="days"><dt>In dagen</dt><dd data-out="days"></dd></div>
+        </dl>
+        <div class="result-actions">
+          <button type="button" class="tool-btn" data-action="copy-result"><Icon name="copy" size={16} />Kopiëren</button>
+          <button type="button" class="tool-btn" data-action="share"><Icon name="link" size={16} />Link delen</button>
+        </div>
+        <p class="result-feedback" role="status" data-out="feedback"></p>
+      </div>
+    </div>
+  </div>
+
+  <p class="visually-hidden" aria-live="polite" data-out="announce"></p>
+  <div class="calc-mini" data-mini hidden>
+    <span class="mini-label">Totaal</span>
+    <strong data-out="mini-total">0:00</strong>
+    <span class="mini-decimal"><span data-out="mini-decimal">0,00</span> uur</span>
+    <a href="#werk-resultaat">Details</a>
+  </div>
+  <div class="calc-print" data-print aria-hidden="true"></div>
+
+  <template data-template="werk">
+    <div class="day day-grid" role="group" data-row>
+      <div class="field field-label">
+        <label class="field-name" data-for="label">Dag</label>
+        <input data-field="label" type="text" maxlength="40" autocomplete="off" spellcheck="false" />
+      </div>
+      <div class="field">
+        <label class="field-name" data-for="start">Begin</label>
+        <input data-field="start" type="text" inputmode="decimal" placeholder="08:30" maxlength="6" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label class="field-name" data-for="end">Eind</label>
+        <input data-field="end" type="text" inputmode="decimal" placeholder="17:00" maxlength="6" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label class="field-name" data-for="pause">Pauze <span class="unit-hint">(min)</span></label>
+        <input data-field="pause" type="text" inputmode="numeric" placeholder="0" maxlength="5" autocomplete="off" />
+      </div>
+      <div class="row-total">
+        <span class="field-name" aria-hidden="true">Gewerkt</span>
+        <output data-out="row">–</output>
+        <span class="row-extra" data-out="row-extra"></span>
+      </div>
+      <button type="button" class="row-remove" data-action="remove"><Icon name="x" size={18} /></button>
+      <p class="row-msg" data-out="msg"></p>
+    </div>
+  </template>
+  <template data-template="optellen">
+    <div class="sum-row sum-grid" role="group" data-row>
+      <div class="field field-sign">
+        <label class="field-name" data-for="sign">Bewerking</label>
+        <select data-field="sign">
+          <option value="1">+</option>
+          <option value="-1">−</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="field-name" data-for="hours">Uren</label>
+        <input data-field="hours" type="text" inputmode="decimal" placeholder="0" maxlength="8" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label class="field-name" data-for="minutes">Minuten</label>
+        <input data-field="minutes" type="text" inputmode="numeric" placeholder="0" maxlength="6" autocomplete="off" />
+      </div>
+      <div class="row-total">
+        <span class="field-name" aria-hidden="true">Tijd</span>
+        <output data-out="row">–</output>
+      </div>
+      <button type="button" class="row-remove" data-action="remove"><Icon name="x" size={18} /></button>
+      <p class="row-msg" data-out="msg"></p>
+    </div>
+  </template>
+  <noscript>
+    <p class="calc-noscript">Zet JavaScript aan om de calculator te gebruiken. Zelf rekenen kan ook: eindtijd − begintijd − pauze. Deel de minuten door 60 voor decimale uren.</p>
+  </noscript>
+</section>
+
+<script>
+  import {
+    MAX_DAYS,
+    MAX_TIME_ITEMS,
+    decodeState,
+    encodeState,
+    formatClock,
+    formatDaysHM,
+    formatDecimalHours,
+    formatEuro,
+    formatHM,
+    formatHoursInWords,
+    formatMinutesCount,
+    hoursAndMinutes,
+    parseClock,
+    parseHoursAmount,
+    parseMoneyToCents,
+    parseNumber,
+    parsePause,
+    shiftDuration,
+    sumDurations,
+    summarizeShifts,
+  } from '../lib/work-hours.mjs';
+
+  type Mode = 'werk' | 'optellen';
+  type Summary = ReturnType<typeof summarizeShifts>;
+  interface WerkRow { label: string; start: number; end: number; pause: number; worked: number; overnight: boolean; overtime: number }
+  interface WerkResult { summary: Summary; rows: WerkRow[]; normMinutes: number | null; normPeriod: 'dag' | 'week'; rateCents: number | null; percent: number }
+
+  const WEEKDAYS = ['Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag', 'Zondag'];
+  const root = document.querySelector<HTMLElement>('[data-calculator]');
+
+  if (root) {
+    const q = <T extends Element = HTMLElement>(selector: string, scope: ParentNode = root) => scope.querySelector<T>(selector)!;
+    const qa = <T extends Element = HTMLElement>(selector: string, scope: ParentNode = root) => Array.from(scope.querySelectorAll<T>(selector));
+    const panels = { werk: q('[data-panel="werk"]'), optellen: q('[data-panel="optellen"]') };
+    const lists = { werk: q<HTMLOListElement>('[data-list="werk"]'), optellen: q<HTMLOListElement>('[data-list="optellen"]') };
+    const templates = { werk: q<HTMLTemplateElement>('[data-template="werk"]'), optellen: q<HTMLTemplateElement>('[data-template="optellen"]') };
+    const results = { werk: q('[data-result="werk"]'), optellen: q('[data-result="optellen"]') };
+    const forms = { werk: q<HTMLFormElement>('[data-form="werk"]'), optellen: q<HTMLFormElement>('[data-form="optellen"]') };
+    const mini = q('[data-mini]');
+    const printArea = q('[data-print]');
+    const announcer = q('[data-out="announce"]');
+    const field = (row: Element, name: string) => q<HTMLInputElement>(`[data-field="${name}"]`, row);
+    const out = (scope: ParentNode, name: string) => q(`[data-out="${name}"]`, scope);
+    const option = (name: string) => q<HTMLInputElement>(`[data-option="${name}"]`);
+
+    let mode: Mode = 'werk';
+    let rowCounter = 100;
+    let lastWerk: WerkResult | null = null;
+    let lastSum: { total: number; lines: { sign: number; minutes: number }[] } | null = null;
+    let tracked = false;
+    let announceTimer: number | undefined;
+
+    const isEmpty = (value: string) => value.trim() === '';
+    const touched = (input: HTMLInputElement) => input.dataset.touched === 'true';
+
+    function setFieldError(input: HTMLInputElement, invalid: boolean) {
+      if (invalid) input.setAttribute('aria-invalid', 'true');
+      else input.removeAttribute('aria-invalid');
+    }
+
+    function setMessage(row: Element, text: string, tone: 'error' | 'info' | '' = '') {
+      const message = out(row, 'msg');
+      message.textContent = text;
+      message.dataset.tone = tone;
+    }
+
+    function wireRow(row: HTMLElement, kind: Mode) {
+      const id = `${kind === 'werk' ? 'dag' : 'tijd'}-${++rowCounter}`;
+      qa<HTMLLabelElement>('label[data-for]', row).forEach((label) => {
+        const name = label.dataset.for!;
+        const input = field(row, name);
+        input.id = `${id}-${name}`;
+        label.htmlFor = input.id;
+        if (name !== 'label' && name !== 'sign') input.setAttribute('aria-describedby', `${id}-msg`);
+      });
+      out(row, 'msg').id = `${id}-msg`;
+      const ids = qa<HTMLInputElement>('input[inputmode]', row).map((input) => input.id).join(' ');
+      out(row, 'row').setAttribute('for', ids);
+    }
+
+    function nameRow(row: HTMLElement, kind: Mode, index: number) {
+      const name = kind === 'werk' ? field(row, 'label').value.trim() || `Dag ${index + 1}` : `Regel ${index + 1}`;
+      row.setAttribute('aria-label', name);
+      q('[data-action="remove"]', row).setAttribute('aria-label', `${name} verwijderen`);
+    }
+
+    function renumber(kind: Mode) {
+      qa('[data-row]', lists[kind]).forEach((row, index) => nameRow(row, kind, index));
+      const addButton = q<HTMLButtonElement>('[data-action="add"]', forms[kind]);
+      addButton.disabled = qa('[data-row]', lists[kind]).length >= (kind === 'werk' ? MAX_DAYS : MAX_TIME_ITEMS);
+    }
+
+    function nextLabel() {
+      const rows = qa('[data-row]', lists.werk);
+      const last = rows.length > 0 ? field(rows[rows.length - 1], 'label').value.trim() : '';
+      const weekday = WEEKDAYS.indexOf(last);
+      return weekday >= 0 ? WEEKDAYS[(weekday + 1) % 7] : `Dag ${rows.length + 1}`;
+    }
+
+    function addRow(kind: Mode, values: Record<string, string> = {}) {
+      const fragment = templates[kind].content.cloneNode(true) as DocumentFragment;
+      const row = fragment.querySelector<HTMLElement>('[data-row]')!;
+      wireRow(row, kind);
+      if (kind === 'werk') field(row, 'label').value = values.label ?? nextLabel();
+      for (const [name, value] of Object.entries(values)) {
+        if (name !== 'label') field(row, name).value = value;
+      }
+      lists[kind].append(row);
+      renumber(kind);
+      return row;
+    }
+
+    // Werkuren
+
+    function readOptions() {
+      const normInput = option('norm');
+      const rateInput = option('rate');
+      const pctInput = option('pct');
+      const norm = parseHoursAmount(normInput.value);
+      const rate = parseMoneyToCents(rateInput.value);
+      const pct = parseNumber(pctInput.value);
+      const errors: string[] = [];
+      const normValid = norm === null || (Number.isFinite(norm) && norm > 0 && norm <= 7 * 1440);
+      const rateValid = rate === null || Number.isFinite(rate);
+      const pctValid = pct === null || (Number.isFinite(pct) && pct <= 1000);
+      setFieldError(normInput, !normValid && touched(normInput));
+      setFieldError(rateInput, !rateValid && touched(rateInput));
+      setFieldError(pctInput, !pctValid && touched(pctInput));
+      if (!normValid && touched(normInput)) errors.push('Vul normuren in als bijvoorbeeld 8, 7,6 of 38.');
+      if (!rateValid && touched(rateInput)) errors.push('Vul het uurtarief in als bijvoorbeeld 45 of 45,50.');
+      if (!pctValid && touched(pctInput)) errors.push('Vul een percentage in, bijvoorbeeld 125.');
+      const message = out(forms.werk, 'options-msg');
+      message.textContent = errors.join(' ');
+      message.dataset.tone = errors.length > 0 ? 'error' : '';
+      const period = (qa<HTMLInputElement>('[data-option="per"]').find((input) => input.checked)?.value ?? 'dag') as 'dag' | 'week';
+      return {
+        normMinutes: normValid ? norm : null,
+        normPeriod: period,
+        rateCents: rateValid ? rate : null,
+        percent: pctValid && pct !== null ? pct : 100,
+      };
+    }
+
+    function updateWerk() {
+      const options = readOptions();
+      const rows: WerkRow[] = [];
+      const rowElements = qa('[data-row]', lists.werk);
+      for (const row of rowElements) {
+        const startInput = field(row, 'start');
+        const endInput = field(row, 'end');
+        const pauseInput = field(row, 'pause');
+        const start = parseClock(startInput.value);
+        const end = parseClock(endInput.value);
+        const pause = parsePause(pauseInput.value);
+        const total = out(row, 'row');
+        const extra = out(row, 'row-extra');
+        total.textContent = '–';
+        extra.textContent = '';
+        row.classList.remove('is-complete');
+        const startBad = Number.isNaN(start);
+        const endBad = Number.isNaN(end);
+        const pauseBad = Number.isNaN(pause);
+        setFieldError(startInput, startBad && touched(startInput));
+        setFieldError(endInput, endBad && touched(endInput));
+        setFieldError(pauseInput, pauseBad && touched(pauseInput));
+        const shownErrors = [
+          startBad && touched(startInput) && 'begintijd',
+          endBad && touched(endInput) && 'eindtijd',
+        ].filter(Boolean);
+        if (shownErrors.length > 0) {
+          setMessage(row, `Ongeldige ${shownErrors.join(' en ')}. Typ bijvoorbeeld 08:30, 8.30 of 830.`, 'error');
+          continue;
+        }
+        if (pauseBad && touched(pauseInput)) {
+          setMessage(row, 'Vul de pauze in minuten in, bijvoorbeeld 30 of 1:15.', 'error');
+          continue;
+        }
+        if (start === null || end === null || startBad || endBad || pauseBad) {
+          setMessage(row, '');
+          continue;
+        }
+        let duration;
+        try {
+          duration = shiftDuration(start, end, pause ?? 0);
+        } catch {
+          setFieldError(pauseInput, true);
+          setMessage(row, 'De pauze is langer dan de tijd tussen begin en eind.', 'error');
+          continue;
+        }
+        const overtime = options.normMinutes !== null && options.normPeriod === 'dag' ? Math.max(0, duration.worked - options.normMinutes) : 0;
+        total.textContent = formatHM(duration.worked);
+        total.setAttribute('aria-label', `${formatHoursInWords(duration.worked)} gewerkt`);
+        extra.textContent = overtime > 0 ? `+${formatHM(overtime)} over` : `${formatDecimalHours(duration.worked)} u`;
+        extra.classList.toggle('is-overtime', overtime > 0);
+        row.classList.add('is-complete');
+        if (duration.overnight) setMessage(row, 'Over middernacht: de eindtijd valt op de volgende dag.', 'info');
+        else if (start === end) setMessage(row, 'Begin- en eindtijd zijn gelijk, dus 0 uur. Gebruik 00:00 tot 24:00 voor een heel etmaal.', 'info');
+        else setMessage(row, '');
+        rows.push({ label: field(row, 'label').value.trim(), start, end, pause: pause ?? 0, worked: duration.worked, overnight: duration.overnight, overtime });
+      }
+
+      const summary = summarizeShifts(rows.map(({ start, end, pause }) => ({ start, end, pause })), {
+        normMinutes: options.normMinutes,
+        normPeriod: options.normPeriod,
+        rateCents: options.rateCents,
+        overtimePercent: options.percent,
+      });
+      lastWerk = { summary, rows, ...options };
+      renderWerkResult(lastWerk);
+      if (summary.count > 0) track();
+      scheduleAnnounce();
+    }
+
+    function show(scope: ParentNode, name: string, visible: boolean) {
+      q(`[data-show="${name}"]`, scope).hidden = !visible;
+    }
+
+    function renderWerkResult({ summary, normMinutes, normPeriod, rateCents, percent }: WerkResult) {
+      const panel = results.werk;
+      out(panel, 'total').textContent = formatHM(summary.worked);
+      out(panel, 'decimal').textContent = formatDecimalHours(summary.worked);
+      out(panel, 'count').textContent = String(summary.count);
+      out(panel, 'average').textContent = summary.count > 0 ? `${formatHM(summary.average)} (${formatDecimalHours(summary.average)})` : '0:00';
+      const hasNorm = normMinutes !== null;
+      show(panel, 'norm', hasNorm);
+      if (hasNorm) {
+        out(panel, 'overtime-label').textContent = `Overuren boven ${formatHM(normMinutes)} per ${normPeriod}`;
+        out(panel, 'overtime').textContent = `${formatHM(summary.overtime)} (${formatDecimalHours(summary.overtime)})`;
+      }
+      show(panel, 'shortfall', hasNorm && summary.shortfall > 0 && summary.count > 0);
+      out(panel, 'shortfall').textContent = `${formatHM(summary.shortfall)} (${formatDecimalHours(summary.shortfall)})`;
+      show(panel, 'pay', rateCents !== null);
+      if (summary.pay) {
+        out(panel, 'pay').textContent = formatEuro(summary.pay.totalCents);
+        const split = summary.pay.overtimeCents > 0;
+        show(panel, 'pay-split', split);
+        out(panel, 'pay-split-label').textContent = percent === 100 ? 'waarvan overuren' : `waarvan overuren tegen ${String(percent).replace('.', ',')}%`;
+        out(panel, 'pay-split').textContent = formatEuro(summary.pay.overtimeCents);
+      } else {
+        show(panel, 'pay-split', false);
+      }
+      out(mini, 'mini-total').textContent = formatHM(summary.worked);
+      out(mini, 'mini-decimal').textContent = formatDecimalHours(summary.worked);
+      updateMini();
+    }
+
+    // Tijd optellen of aftrekken
+
+    function updateSum() {
+      const lines: { sign: number; minutes: number }[] = [];
+      for (const row of qa('[data-row]', lists.optellen)) {
+        const hoursInput = field(row, 'hours');
+        const minutesInput = field(row, 'minutes');
+        const sign = Number((field(row, 'sign') as unknown as HTMLSelectElement).value) < 0 ? -1 : 1;
+        const minutes = hoursAndMinutes(hoursInput.value, minutesInput.value);
+        const hoursBad = !isEmpty(hoursInput.value) && Number.isNaN(parseNumber(hoursInput.value));
+        const minutesBad = !isEmpty(minutesInput.value) && !/^\s*\d+\s*$/.test(minutesInput.value);
+        setFieldError(hoursInput, hoursBad && touched(hoursInput));
+        setFieldError(minutesInput, minutesBad && touched(minutesInput));
+        const total = out(row, 'row');
+        if ((hoursBad && touched(hoursInput)) || (minutesBad && touched(minutesInput))) {
+          setMessage(row, hoursBad ? 'Vul hele of decimale uren in, zoals 7 of 7,75.' : 'Vul hele minuten in, zoals 45.', 'error');
+          total.textContent = '–';
+          continue;
+        }
+        setMessage(row, '');
+        if (minutes === null || Number.isNaN(minutes)) {
+          total.textContent = '–';
+          continue;
+        }
+        total.textContent = `${sign < 0 ? '−' : ''}${formatHM(minutes)}`;
+        lines.push({ sign, minutes });
+      }
+      const total = sumDurations(lines);
+      lastSum = { total, lines };
+      const panel = results.optellen;
+      out(panel, 'total').textContent = formatHM(total);
+      out(panel, 'decimal').textContent = formatDecimalHours(total);
+      out(panel, 'minutes').textContent = formatMinutesCount(total);
+      show(panel, 'days', Math.abs(total) >= 1440);
+      out(panel, 'days').textContent = formatDaysHM(total);
+      if (lines.length > 0) track();
+      scheduleAnnounce();
+    }
+
+    function update() {
+      if (mode === 'werk') updateWerk();
+      else updateSum();
+    }
+
+    function track() {
+      if (tracked) return;
+      tracked = true;
+      document.dispatchEvent(new CustomEvent('uurwerk:conversion', { detail: { name: 'hours_calculator_complete', page: location.pathname, placement: 'uren-berekenen' } }));
+    }
+
+    function scheduleAnnounce() {
+      window.clearTimeout(announceTimer);
+      announceTimer = window.setTimeout(() => {
+        if (mode === 'werk' && lastWerk) {
+          const { summary } = lastWerk;
+          announcer.textContent = summary.count > 0
+            ? `Totaal ${formatHoursInWords(summary.worked)}, ${formatDecimalHours(summary.worked)} uur in decimalen, over ${summary.count} ${summary.count === 1 ? 'dag' : 'dagen'}.`
+            : '';
+        } else if (mode === 'optellen' && lastSum) {
+          announcer.textContent = lastSum.lines.length > 0 ? `Uitkomst ${formatHoursInWords(lastSum.total)}, ${formatDecimalHours(lastSum.total)} uur in decimalen.` : '';
+        }
+      }, 900);
+    }
+
+    // Invoer normaliseren zodra een veld is verlaten.
+    function normalize(input: HTMLInputElement) {
+      const name = input.dataset.field ?? input.dataset.option;
+      const value = input.value;
+      if (isEmpty(value)) return;
+      if (name === 'start' || name === 'end') {
+        const minutes = parseClock(value);
+        if (Number.isInteger(minutes)) input.value = formatClock(minutes as number);
+      } else if (name === 'pause') {
+        const minutes = parsePause(value);
+        if (Number.isInteger(minutes)) input.value = String(minutes);
+      } else if (name === 'rate') {
+        const cents = parseMoneyToCents(value);
+        if (Number.isInteger(cents)) input.value = ((cents as number) / 100).toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+    }
+
+    root.addEventListener('input', (event) => {
+      const target = event.target;
+      if (target instanceof HTMLInputElement && target.dataset.field === 'label') {
+        const row = target.closest<HTMLElement>('[data-row]')!;
+        nameRow(row, 'werk', qa('[data-row]', lists.werk).indexOf(row));
+      }
+      qa('[data-out="feedback"]').forEach((feedback) => { feedback.textContent = ''; });
+      update();
+    });
+
+    root.addEventListener('change', (event) => {
+      const target = event.target;
+      if (target instanceof HTMLInputElement && target.type === 'text') {
+        target.dataset.touched = 'true';
+        normalize(target);
+      }
+      update();
+      if (decodeState(location.hash)) history.replaceState(null, '', `#${encodeState(currentState())}`);
+    });
+
+    // Enter springt naar het volgende veld, zoals in een spreadsheet.
+    root.addEventListener('keydown', (event) => {
+      const target = event.target;
+      if (event.key !== 'Enter' || !(target instanceof HTMLInputElement) || target.type !== 'text') return;
+      event.preventDefault();
+      target.dataset.touched = 'true';
+      normalize(target);
+      update();
+      const form = target.form;
+      if (!form) return;
+      const fields = qa<HTMLInputElement>('input[type="text"]', form);
+      const next = fields[fields.indexOf(target) + 1];
+      next?.focus();
+    });
+
+    Object.values(forms).forEach((form) => form.addEventListener('submit', (event) => event.preventDefault()));
+
+    root.addEventListener('click', async (event) => {
+      const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('button[data-action]') : null;
+      if (!button) return;
+      const kind = (button.closest<HTMLElement>('[data-panel]')?.dataset.panel ?? mode) as Mode;
+      const action = button.dataset.action;
+      if (action === 'add') {
+        const row = addRow(kind);
+        q<HTMLInputElement>(kind === 'werk' ? '[data-field="start"]' : '[data-field="hours"]', row).focus();
+      } else if (action === 'remove') {
+        removeRow(button.closest<HTMLElement>('[data-row]')!, kind);
+      } else if (action === 'copy-first') {
+        copyFirstDay();
+      } else if (action === 'clear') {
+        clearPanel(kind);
+      } else if (action === 'copy-result') {
+        await copyText(summaryText(kind), kind, 'Resultaat gekopieerd.');
+      } else if (action === 'share') {
+        await shareLink(kind);
+      } else if (action === 'print') {
+        window.print();
+      }
+      update();
+    });
+
+    function removeRow(row: HTMLElement, kind: Mode) {
+      const rows = qa('[data-row]', lists[kind]);
+      if (rows.length === 1) {
+        qa<HTMLInputElement>('input:not([data-field="label"])', row).forEach((input) => { input.value = ''; delete input.dataset.touched; });
+        field(row, kind === 'werk' ? 'start' : 'hours').focus();
+        return;
+      }
+      const index = rows.indexOf(row);
+      row.remove();
+      renumber(kind);
+      const remaining = qa('[data-row]', lists[kind]);
+      const focusRow = remaining[Math.min(index, remaining.length - 1)];
+      q<HTMLButtonElement>('[data-action="remove"]', focusRow).focus();
+    }
+
+    function copyFirstDay() {
+      const rows = qa('[data-row]', lists.werk);
+      const source = rows.find((row) => row.classList.contains('is-complete'));
+      const feedback = out(results.werk, 'feedback');
+      if (!source) {
+        feedback.textContent = 'Vul eerst een dag volledig in.';
+        return;
+      }
+      const values = ['start', 'end', 'pause'].map((name) => field(source, name).value);
+      let copied = 0;
+      for (const row of rows) {
+        if (row === source || !isEmpty(field(row, 'start').value) || !isEmpty(field(row, 'end').value)) continue;
+        ['start', 'end', 'pause'].forEach((name, index) => { field(row, name).value = values[index]; });
+        copied++;
+      }
+      feedback.textContent = copied > 0
+        ? `Tijden van ${field(source, 'label').value.trim() || 'de eerste dag'} gekopieerd naar ${copied} ${copied === 1 ? 'dag' : 'dagen'}.`
+        : 'Er zijn geen lege dagen om te vullen.';
+    }
+
+    function clearPanel(kind: Mode) {
+      lists[kind].replaceChildren();
+      if (kind === 'werk') {
+        WEEKDAYS.slice(0, 5).forEach((label) => addRow('werk', { label }));
+        qa<HTMLInputElement>('[data-option]', forms.werk).forEach((input) => {
+          if (input.type === 'radio') input.checked = input.value === 'dag';
+          else { input.value = ''; delete input.dataset.touched; }
+        });
+      } else {
+        addRow('optellen');
+        addRow('optellen');
+      }
+      out(results[kind], 'feedback').textContent = 'Alles gewist.';
+      if (location.hash) history.replaceState(null, '', location.pathname);
+      field(q('[data-row]', lists[kind]), kind === 'werk' ? 'start' : 'hours').focus();
+    }
+
+    // Kopiëren, delen en printen
+
+    function werkLines() {
+      if (!lastWerk) return [];
+      const { summary, rows, normMinutes, normPeriod, rateCents, percent } = lastWerk;
+      const lines = rows.map((row) => {
+        const pause = row.pause > 0 ? `, pauze ${row.pause} min` : '';
+        const night = row.overnight ? ' (over middernacht)' : '';
+        return `${row.label || 'Dag'}: ${formatClock(row.start)}–${formatClock(row.end)}${pause}${night} = ${formatHM(row.worked)} uur (${formatDecimalHours(row.worked)})`;
+      });
+      lines.push('', `Totaal: ${formatHM(summary.worked)} uur (${formatDecimalHours(summary.worked)} uur decimaal) over ${summary.count} ${summary.count === 1 ? 'dag' : 'dagen'}`);
+      if (normMinutes !== null) lines.push(`Overuren boven ${formatHM(normMinutes)} per ${normPeriod}: ${formatHM(summary.overtime)} (${formatDecimalHours(summary.overtime)})`);
+      if (summary.pay && rateCents !== null) {
+        const premium = summary.pay.overtimeCents > 0 && percent !== 100 ? `, overuren tegen ${String(percent).replace('.', ',')}%` : '';
+        lines.push(`Bruto bedrag: ${formatEuro(summary.pay.totalCents)} (${formatEuro(rateCents)} per uur${premium})`);
+      }
+      return lines;
+    }
+
+    function sumLines() {
+      if (!lastSum) return [];
+      const lines = lastSum.lines.map((line, index) => `${index === 0 && line.sign > 0 ? '' : line.sign < 0 ? '− ' : '+ '}${formatHM(line.minutes)}`);
+      lines.push(`= ${formatHM(lastSum.total)} uur (${formatDecimalHours(lastSum.total)} uur decimaal, ${formatMinutesCount(lastSum.total)} minuten)`);
+      return lines;
+    }
+
+    function summaryText(kind: Mode) {
+      const lines = kind === 'werk' ? werkLines() : sumLines();
+      return [...lines, '', `Berekend met ${location.origin}${location.pathname}`].join('\n');
+    }
+
+    async function copyText(text: string, kind: Mode, success: string) {
+      const feedback = out(results[kind], 'feedback');
+      feedback.textContent = '';
+      try {
+        await navigator.clipboard.writeText(text);
+        feedback.textContent = success;
+      } catch {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.className = 'visually-hidden';
+        document.body.append(area);
+        area.select();
+        const ok = document.execCommand('copy');
+        area.remove();
+        feedback.textContent = ok ? success : 'Kopiëren lukte niet. Selecteer de tekst en kopieer handmatig.';
+      }
+    }
+
+    function currentState() {
+      if (mode === 'optellen') return { mode, items: lastSum?.lines ?? [] };
+      const options = readOptions();
+      return {
+        mode,
+        days: qa('[data-row]', lists.werk).map((row) => {
+          const start = parseClock(field(row, 'start').value);
+          const end = parseClock(field(row, 'end').value);
+          const pause = parsePause(field(row, 'pause').value);
+          return { label: field(row, 'label').value.trim(), start, end, pause };
+        }),
+        normMinutes: options.normMinutes,
+        normPeriod: options.normPeriod,
+        rateCents: options.rateCents,
+        overtimePercent: options.percent,
+      };
+    }
+
+    async function shareLink(kind: Mode) {
+      const url = `${location.origin}${location.pathname}#${encodeState(currentState())}`;
+      history.replaceState(null, '', url);
+      const feedback = out(results[kind], 'feedback');
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+        try {
+          await navigator.share({ title: 'Mijn urenberekening', url });
+          feedback.textContent = 'Link gedeeld.';
+          return;
+        } catch (error) {
+          if (error instanceof DOMException && error.name === 'AbortError') return;
+        }
+      }
+      await copyText(url, kind, 'Link gekopieerd. Wie de link opent, ziet jouw ingevulde tijden.');
+    }
+
+    function buildPrint() {
+      const hasData = mode === 'werk' ? (lastWerk?.summary.count ?? 0) > 0 : (lastSum?.lines.length ?? 0) > 0;
+      document.documentElement.classList.toggle('calc-printing', hasData);
+      printArea.replaceChildren();
+      if (!hasData) return;
+      const heading = document.createElement('h2');
+      heading.textContent = mode === 'werk' ? 'Urenberekening' : 'Tijd optellen en aftrekken';
+      const date = document.createElement('p');
+      date.textContent = new Intl.DateTimeFormat('nl-NL', { dateStyle: 'long' }).format(new Date());
+      printArea.append(heading, date);
+      if (mode === 'werk' && lastWerk) {
+        const table = document.createElement('table');
+        const head = table.createTHead().insertRow();
+        ['Dag', 'Begin', 'Eind', 'Pauze', 'Gewerkt', 'Decimaal'].forEach((text) => {
+          const cell = document.createElement('th');
+          cell.textContent = text;
+          head.append(cell);
+        });
+        const body = table.createTBody();
+        for (const row of lastWerk.rows) {
+          const tr = body.insertRow();
+          [row.label || 'Dag', formatClock(row.start), `${formatClock(row.end)}${row.overnight ? ' (+1 dag)' : ''}`, `${row.pause} min`, formatHM(row.worked), formatDecimalHours(row.worked)]
+            .forEach((text) => { tr.insertCell().textContent = text; });
+        }
+        printArea.append(table);
+      }
+      const list = document.createElement('p');
+      list.className = 'print-summary';
+      list.textContent = (mode === 'werk' ? werkLines().slice((lastWerk?.rows.length ?? 0) + 1) : sumLines()).join('\n');
+      const source = document.createElement('p');
+      source.className = 'print-source';
+      source.textContent = `Berekend met ${location.host}${location.pathname}`;
+      printArea.append(list, source);
+    }
+
+    window.addEventListener('beforeprint', buildPrint);
+    window.addEventListener('afterprint', () => document.documentElement.classList.remove('calc-printing'));
+
+    // Tabs
+
+    const tabs = qa<HTMLButtonElement>('[role="tab"]');
+    function selectTab(next: Mode, focus = false) {
+      mode = next;
+      tabs.forEach((tab) => {
+        const active = tab.dataset.tab === next;
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+        if (active && focus) tab.focus();
+      });
+      panels.werk.hidden = next !== 'werk';
+      panels.optellen.hidden = next !== 'optellen';
+      update();
+      updateMini();
+    }
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => selectTab(tab.dataset.tab as Mode));
+      tab.addEventListener('keydown', (event) => {
+        const keys: Record<string, number> = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: tabs.length - 1 };
+        if (!(event.key in keys)) return;
+        event.preventDefault();
+        const target = tabs[(keys[event.key] + tabs.length) % tabs.length];
+        selectTab(target.dataset.tab as Mode, true);
+      });
+    });
+
+    // Compacte totaalbalk op mobiel zolang het resultaat buiten beeld is.
+    let formVisible = false;
+    let resultVisible = false;
+    function updateMini() {
+      mini.hidden = !(mode === 'werk' && formVisible && !resultVisible && (lastWerk?.summary.count ?? 0) > 0);
+    }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.target === forms.werk) formVisible = entry.isIntersecting;
+          else resultVisible = entry.isIntersecting;
+        });
+        updateMini();
+      }, { threshold: 0, rootMargin: '0px 0px -80px 0px' }).observe(forms.werk);
+      new IntersectionObserver(([entry]) => { resultVisible = entry.isIntersecting; updateMini(); }, { threshold: 0.35 }).observe(results.werk);
+    }
+    window.visualViewport?.addEventListener('resize', () => {
+      mini.toggleAttribute('data-keyboard', window.visualViewport!.height < window.innerHeight * 0.75);
+    });
+
+    // Gedeelde link of directe link naar het tweede tabblad.
+    function restoreFromHash() {
+      if (location.hash === '#tijd-optellen') {
+        selectTab('optellen');
+        return true;
+      }
+      const state = decodeState(location.hash);
+      if (!state) return false;
+      if (state.mode === 'optellen') {
+        lists.optellen.replaceChildren();
+        const items = state.items.length > 0 ? state.items : [{ sign: 1, minutes: NaN }];
+        items.forEach((item) => {
+          const row = addRow('optellen', Number.isFinite(item.minutes) ? { hours: String(Math.floor(item.minutes / 60)), minutes: String(item.minutes % 60) } : {});
+          (field(row, 'sign') as unknown as HTMLSelectElement).value = item.sign < 0 ? '-1' : '1';
+        });
+        selectTab('optellen');
+      } else {
+        lists.werk.replaceChildren();
+        const days = state.days.length > 0 ? state.days : WEEKDAYS.slice(0, 5).map((label) => ({ label, start: null, end: null, pause: null }));
+        days.forEach((day, index) => addRow('werk', {
+          label: day.label || `Dag ${index + 1}`,
+          start: day.start === null ? '' : formatClock(day.start),
+          end: day.end === null ? '' : formatClock(day.end),
+          pause: day.pause === null ? '' : String(day.pause),
+        }));
+        if (state.normMinutes !== null) option('norm').value = formatDecimalHours(state.normMinutes).replace(/,00$/, '');
+        qa<HTMLInputElement>('[data-option="per"]').forEach((input) => { input.checked = input.value === state.normPeriod; });
+        if (state.rateCents !== null) option('rate').value = (state.rateCents / 100).toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        if (state.overtimePercent !== 100) option('pct').value = String(state.overtimePercent);
+        selectTab('werk');
+      }
+      return true;
+    }
+
+    window.addEventListener('hashchange', () => {
+      if (location.hash === '#tijd-optellen') {
+        selectTab('optellen');
+        root.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      }
+    });
+
+    renumber('werk');
+    renumber('optellen');
+    if (!restoreFromHash()) update();
+    root.dataset.ready = 'true';
+  }
+</script>
+
+<style>
+  .calc {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-card);
+    padding: 10px;
+  }
+
+  /* Tabs */
+  .calc-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    background: var(--sand);
+    border-radius: 20px;
+  }
+
+  [role='tab'] {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 16px;
+    background: transparent;
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.25;
+    cursor: pointer;
+    transition: background-color 0.15s var(--ease-out), color 0.15s var(--ease-out), box-shadow 0.15s var(--ease-out);
+  }
+
+  [role='tab'] :global(svg) {
+    flex-shrink: 0;
+  }
+
+  [role='tab']:hover {
+    color: var(--ink);
+  }
+
+  [role='tab'][aria-selected='true'] {
+    background: var(--surface);
+    color: var(--sage-deep);
+    box-shadow: 0 1px 2px rgba(30, 41, 33, 0.08), 0 4px 12px -6px rgba(30, 41, 33, 0.15);
+  }
+
+  .calc-panel {
+    padding: 22px 18px 18px;
+  }
+
+  .calc-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 28px;
+    align-items: start;
+  }
+
+  /* Rijen */
+  .rows {
+    margin: 0;
+  }
+
+  .day-grid {
+    display: grid;
+    grid-template-columns: minmax(96px, 1.25fr) minmax(74px, 1fr) minmax(74px, 1fr) minmax(64px, 0.8fr) 84px 36px;
+    column-gap: 8px;
+    align-items: center;
+  }
+
+  .sum-grid {
+    display: grid;
+    grid-template-columns: 64px minmax(70px, 1fr) minmax(70px, 1fr) 96px 36px;
+    column-gap: 8px;
+    align-items: center;
+  }
+
+  .row-head {
+    padding: 0 0 8px;
+    color: var(--ink-3);
+    font-size: 0.78125rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .row-head .num,
+  .row-total {
+    text-align: right;
+  }
+
+  [data-row] {
+    margin: 0;
+    padding: 6px 0;
+    border-top: 1px solid var(--line);
+  }
+
+  [data-row]:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .field {
+    min-width: 0;
+    margin: 0;
+  }
+
+  .field-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  input[type='text'],
+  select {
+    display: block;
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 1.0625rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3;
+    transition: border-color 0.15s var(--ease-out), box-shadow 0.15s var(--ease-out), background-color 0.15s var(--ease-out);
+  }
+
+  select {
+    appearance: none;
+    padding-right: 26px;
+    background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2355635a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 8px center / 14px no-repeat;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  input[type='text']::placeholder {
+    color: #a3aaa4;
+    opacity: 1;
+  }
+
+  input[type='text']:hover,
+  select:hover {
+    border-color: #d3cdc0;
+  }
+
+  input[type='text']:focus,
+  select:focus {
+    outline: none;
+    border-color: var(--sage);
+    box-shadow: 0 0 0 3px rgba(83, 117, 101, 0.18);
+  }
+
+  input[data-field='label'] {
+    border-color: transparent;
+    background: transparent;
+    padding-left: 4px;
+    font-weight: 600;
+    font-variant-numeric: normal;
+  }
+
+  input[data-field='label']:hover {
+    border-color: var(--line);
+    background: var(--surface);
+  }
+
+  input[aria-invalid='true'] {
+    border-color: #b4532a;
+    background: #fdf5f1;
+  }
+
+  input[aria-invalid='true']:focus {
+    box-shadow: 0 0 0 3px rgba(180, 83, 42, 0.18);
+  }
+
+  .row-total {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: 1.2;
+  }
+
+  output[data-out='row'] {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-3);
+  }
+
+  .is-complete output[data-out='row'],
+  .sum-row output[data-out='row']:not(:empty) {
+    color: var(--ink);
+  }
+
+  .row-extra {
+    margin-top: 2px;
+    color: var(--ink-3);
+    font-size: 0.78125rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .row-extra:empty {
+    display: none;
+  }
+
+  .row-extra.is-overtime {
+    color: var(--sage-deep);
+    font-weight: 600;
+  }
+
+  .row-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--ink-3);
+    cursor: pointer;
+    transition: background-color 0.15s var(--ease-out), color 0.15s var(--ease-out);
+  }
+
+  .row-remove:hover {
+    background: var(--sand);
+    color: var(--ink);
+  }
+
+  .row-msg {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 0.84375rem;
+    line-height: 1.45;
+  }
+
+  .row-msg:empty {
+    display: none;
+  }
+
+  .row-msg[data-tone='error'] {
+    margin-top: 6px;
+    color: #9a3f1b;
+  }
+
+  .row-msg[data-tone='info'] {
+    margin-top: 4px;
+    color: var(--sage-deep);
+  }
+
+  .row-msg[data-tone='info']::before {
+    content: '';
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    margin-right: 6px;
+    vertical-align: -1px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2343604f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+
+  /* Knoppen onder de rijen en in het resultaat */
+  .row-tools,
+  .result-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .row-tools {
+    margin-top: 14px;
+  }
+
+  .tool-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: background-color 0.15s var(--ease-out), border-color 0.15s var(--ease-out);
+  }
+
+  .tool-btn :global(svg) {
+    flex-shrink: 0;
+    color: var(--sage-deep);
+  }
+
+  .tool-btn:hover {
+    background: var(--sand);
+  }
+
+  .tool-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .tool-quiet {
+    border-color: transparent;
+    color: var(--ink-3);
+  }
+
+  .calc-hint {
+    margin: 14px 0 0;
+    color: var(--ink-3);
+    font-size: 0.84375rem;
+    line-height: 1.55;
+  }
+
+  kbd {
+    padding: 1px 6px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--bg);
+    font: inherit;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-2);
+  }
+
+  /* Opties */
+  .options {
+    margin: 22px 0 0;
+    padding: 18px;
+    border: 0;
+    border-radius: 18px;
+    background: var(--bg);
+  }
+
+  .options > legend {
+    float: left;
+    width: 100%;
+    margin: 0 0 12px;
+    padding: 0;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    color: var(--ink);
+  }
+
+  .options > legend span {
+    margin-left: 6px;
+    color: var(--ink-3);
+    font-family: var(--font-stack);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+
+  .options-grid {
+    clear: both;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .option-name {
+    display: block;
+    margin: 0 0 6px;
+    padding: 0;
+    color: var(--ink-2);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .segmented-field {
+    border: 0;
+    padding: 0;
+  }
+
+  .segmented {
+    display: flex;
+    gap: 3px;
+    min-height: 46px;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+
+  .segmented label {
+    position: relative;
+    flex: 1;
+    display: flex;
+  }
+
+  .segmented input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .segmented span {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    color: var(--ink-2);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    transition: background-color 0.15s var(--ease-out), color 0.15s var(--ease-out);
+  }
+
+  .segmented input:checked + span {
+    background: var(--sage-faint);
+    color: var(--sage-deep);
+  }
+
+  .segmented input:focus-visible + span {
+    outline: 2px solid var(--sage);
+    outline-offset: 1px;
+  }
+
+  .affix {
+    position: relative;
+  }
+
+  .affix input {
+    padding-right: 40px;
+  }
+
+  .affix-prefix input {
+    padding-right: 12px;
+    padding-left: 30px;
+  }
+
+  .affix-text {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+    color: var(--ink-3);
+    font-size: 0.9375rem;
+    pointer-events: none;
+  }
+
+  .affix-prefix .affix-text {
+    right: auto;
+    left: 12px;
+  }
+
+  .options-msg[data-tone='error'] {
+    margin-top: 10px;
+  }
+
+  /* Resultaat */
+  .result {
+    position: sticky;
+    top: 96px;
+    padding: 22px;
+    border-radius: 22px;
+    background: var(--sage-faint);
+    border: 1px solid var(--sage-soft);
+  }
+
+  .result-label {
+    margin: 0;
+    color: var(--sage-deep);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .result-total {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 6px 0 2px;
+    font-family: var(--font-display);
+    font-size: clamp(2.75rem, 5vw, 3.5rem);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+
+  .result-unit {
+    font-size: 1.125rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--ink-2);
+  }
+
+  .result-decimal {
+    margin: 8px 0 0;
+    color: var(--ink-2);
+    font-size: 0.96875rem;
+  }
+
+  .result-decimal strong {
+    color: var(--ink);
+    font-size: 1.1875rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .result-list {
+    margin: 18px 0;
+    border-top: 1px solid var(--sage-soft);
+  }
+
+  .result-list > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--sage-soft);
+    font-size: 0.90625rem;
+    line-height: 1.4;
+  }
+
+  .result-list > div[hidden] {
+    display: none;
+  }
+
+  .result-list dt {
+    color: var(--ink-2);
+  }
+
+  .result-list dd {
+    margin: 0;
+    color: var(--ink);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .result-list .result-pay dd {
+    font-size: 1.125rem;
+  }
+
+  .result-list .result-sub {
+    padding-top: 0;
+    margin-top: -4px;
+    font-size: 0.8125rem;
+  }
+
+  .result-list .result-sub dd {
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+
+  .result-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .result-actions .tool-btn {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-height: 58px;
+    padding: 6px 4px;
+    border-color: var(--sage-soft);
+    border-radius: 14px;
+    font-size: 0.8125rem;
+  }
+
+  .result-feedback {
+    margin: 10px 0 0;
+    color: var(--sage-deep);
+    font-size: 0.84375rem;
+    line-height: 1.45;
+  }
+
+  .result-feedback:empty {
+    display: none;
+  }
+
+  .calc-noscript {
+    margin: 12px 18px;
+    color: var(--ink-2);
+  }
+
+  .calc-mini,
+  .calc-print {
+    display: none;
+  }
+
+  @media (max-width: 959px) {
+    .calc-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .result {
+      position: static;
+    }
+
+    .options-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 639px) {
+    .calc {
+      margin-inline: calc(var(--gutter) * -1 + 8px);
+      padding: 6px;
+      border-radius: 24px;
+    }
+
+    [role='tab'] {
+      gap: 6px;
+      min-height: 46px;
+      padding: 8px 6px;
+      font-size: 0.90625rem;
+    }
+
+    .tab-extra {
+      display: none;
+    }
+
+    .calc-panel {
+      padding: 16px 10px 10px;
+    }
+
+    .row-head {
+      display: none;
+    }
+
+    .day-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) 36px;
+      grid-template-areas:
+        'label label total remove'
+        'start end pause pause';
+      row-gap: 4px;
+      padding: 12px 0 14px;
+    }
+
+    .day-grid .field-label { grid-area: label; }
+    .day-grid .field:nth-of-type(2) { grid-area: start; }
+    .day-grid .field:nth-of-type(3) { grid-area: end; }
+    .day-grid .field:nth-of-type(4) { grid-area: pause; }
+    .day-grid .row-total { grid-area: total; }
+    .day-grid .row-remove { grid-area: remove; }
+
+    .sum-grid {
+      grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1fr) 36px;
+      grid-template-areas:
+        'sign hours minutes remove'
+        'total total total total';
+      row-gap: 6px;
+      padding: 12px 0;
+    }
+
+    .sum-grid .field-sign { grid-area: sign; }
+    .sum-grid .field:nth-of-type(2) { grid-area: hours; }
+    .sum-grid .field:nth-of-type(3) { grid-area: minutes; }
+    .sum-grid .row-total { grid-area: total; flex-direction: row; justify-content: flex-end; gap: 8px; }
+    .sum-grid .row-remove { grid-area: remove; }
+
+    .field:not(.field-label):not(.field-sign) .field-name {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip: auto;
+      display: block;
+      margin: 0 0 4px 2px;
+      color: var(--ink-3);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .sum-grid .field-sign {
+      align-self: end;
+    }
+
+    .row-total .field-name {
+      display: none;
+    }
+
+    input[data-field='label'] {
+      padding-left: 2px;
+      font-size: 1.0625rem;
+    }
+
+    .row-tools .tool-btn {
+      flex: 1 1 auto;
+      justify-content: center;
+    }
+
+    .options {
+      padding: 16px 14px;
+    }
+
+    .result {
+      padding: 20px 18px;
+    }
+
+    .calc-mini {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 10px 10px 16px;
+      background: rgba(34, 54, 44, 0.94);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+      border-radius: 18px;
+      color: #fff;
+      box-shadow: 0 12px 32px -8px rgba(30, 41, 33, 0.35);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .calc-mini[hidden],
+    .calc-mini[data-keyboard] {
+      display: none;
+    }
+
+    .mini-label {
+      font-size: 0.8125rem;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .calc-mini strong {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    .mini-decimal {
+      flex: 1;
+      font-size: 0.8125rem;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .calc-mini a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: 12px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [role='tab'],
+    .tool-btn,
+    input[type='text'],
+    select {
+      transition: none;
+    }
+  }
+</style>
+
+<style is:global>
+  @media print {
+    html.calc-printing .site-header,
+    html.calc-printing .site-footer,
+    html.calc-printing .sticky-app-bar,
+    html.calc-printing main > :not(.tool-page),
+    html.calc-printing .tool-page > :not(.tool-calc),
+    html.calc-printing .tool-calc > :not(.container),
+    html.calc-printing [data-calculator] > :not([data-print]) {
+      display: none !important;
+    }
+
+    html.calc-printing body {
+      background: #fff;
+      padding: 0 !important;
+    }
+
+    html.calc-printing [data-calculator] {
+      border: 0;
+      box-shadow: none;
+      padding: 0;
+    }
+
+    html.calc-printing [data-print] {
+      display: block !important;
+      color: #000;
+      font-size: 11pt;
+    }
+
+    html.calc-printing [data-print] h2 {
+      margin: 0 0 4pt;
+      font-size: 18pt;
+    }
+
+    html.calc-printing [data-print] table {
+      width: 100%;
+      margin: 12pt 0;
+      border-collapse: collapse;
+    }
+
+    html.calc-printing [data-print] th,
+    html.calc-printing [data-print] td {
+      padding: 5pt 6pt;
+      border-bottom: 1px solid #bbb;
+      text-align: left;
+    }
+
+    html.calc-printing [data-print] .print-summary {
+      white-space: pre-line;
+      font-weight: 600;
+    }
+
+    html.calc-printing [data-print] .print-source {
+      color: #555;
+      font-size: 9pt;
+    }
+  }
+</style>

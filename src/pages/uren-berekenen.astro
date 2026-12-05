@@ -1,0 +1,472 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import WorkHoursCalculator from '../components/WorkHoursCalculator.astro';
+import Faq from '../components/Faq.astro';
+import CtaBanner from '../components/CtaBanner.astro';
+import Icon from '../components/Icon.astro';
+import appIcon from '../assets/app-icon.png';
+import entryScreen from '../assets/uurwerk-uren-registreren-handmatig-invoeren-iphone.png';
+import { SITE } from '../lib/site';
+import { breadcrumbSchema, faqSchema, webApplicationSchema, type FaqEntry } from '../lib/schema';
+import { formatDecimalHours, formatHM, minutesToDecimal, parseClock, shiftDuration } from '../lib/work-hours.mjs';
+
+const path = '/uren-berekenen/';
+const title = 'Uren berekenen: gratis urencalculator met pauze | Uurwerk';
+const description = 'Bereken gewerkte uren met begin- en eindtijd en pauze. Tel je week op, ook nachtdiensten, en zie uren:minuten, decimalen, overuren en bruto bedrag.';
+const datePublished = '2026-12-05';
+const dateModified = '2026-12-05';
+const sourcesChecked = '5 december 2026';
+const formattedDate = new Intl.DateTimeFormat('nl-NL', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(dateModified));
+
+const SOURCES = {
+  pauzes: 'https://www.rijksoverheid.nl/documenten/vraag-en-antwoord/werktijden/wettelijke-regels-pauzes-tijdens-werk',
+  arbeidstijdenwet: 'https://www.rijksoverheid.nl/documenten/vraag-en-antwoord/werktijden/wat-staat-er-in-de-arbeidstijdenwet-over-mijn-werktijden',
+  werktijden: 'https://www.arboportaal.nl/onderwerpen/arbowet--en--regelgeving/werk--en-rusttijden-arbeidstijdenwet/werktijden-voor-18-jarigen-en-ouder',
+  overuren: 'https://juridischloket.nl/werk-en-inkomen/arbeidsvoorwaarden/overuren-uitbetalen/',
+};
+
+const example = [
+  { day: 'Maandag', start: '08:45', end: '17:15', pause: 30 },
+  { day: 'Dinsdag', start: '09:00', end: '17:30', pause: 45 },
+  { day: 'Woensdag', start: '08:30', end: '12:45', pause: 0 },
+].map((row) => ({ ...row, worked: shiftDuration(parseClock(row.start), parseClock(row.end), row.pause).worked }));
+const exampleTotal = example.reduce((sum, row) => sum + row.worked, 0);
+const night = shiftDuration(parseClock('22:00'), parseClock('06:30'), 30);
+
+const fiveMinuteSteps = Array.from({ length: 6 }, (_, index) => [(index + 1) * 5, (index + 7) * 5]);
+const everyMinute = Array.from({ length: 20 }, (_, index) => [index + 1, index + 21, index + 41]);
+
+const faq: FaqEntry[] = [
+  { question: 'Hoe bereken ik mijn gewerkte uren?', answer: 'Trek de begintijd af van de eindtijd en haal daar je pauze vanaf. Van 08:45 tot 17:15 is 8 uur en 30 minuten; met 30 minuten pauze heb je 8 uur gewerkt. Voor een week tel je de uren per dag bij elkaar op.' },
+  { question: 'Hoe reken ik minuten om naar decimale uren?', answer: 'Deel de minuten door 60. 15 minuten is 0,25 uur, 30 minuten is 0,5 uur en 45 minuten is 0,75 uur. 7 uur en 45 minuten is dus 7,75 uur. In de <a href="#minuten-naar-decimalen">omrekentabel</a> staan alle minuten van 1 tot 60.' },
+  { question: 'Hoeveel uur is 9:17?', answer: `9:17 is 9 uur en 17 minuten. Decimaal is dat ${minutesToDecimal(9 * 60 + 17)} uur, want 17 ÷ 60 = 0,283, afgerond 0,28.` },
+  { question: 'Hoe bereken ik uren over middernacht?', answer: `Ligt de eindtijd vóór de begintijd, tel dan 24 uur bij de eindtijd op. Van 22:00 tot 06:30 is (6:30 + 24:00) − 22:00 = ${formatHM(night.span)}. Met 30 minuten pauze is dat ${formatHM(night.worked)} uur werk. De calculator doet dit automatisch.` },
+  { question: 'Hoe bereken ik mijn uren per maand?', answer: 'Tel de gewerkte uren van alle dagen in die maand op; in de calculator vul je tot 31 dagen in. Wil je een maandgemiddelde bij vaste weekuren, reken dan uren per week × 52 ÷ 12. Bij 40 uur per week is dat gemiddeld ongeveer 173,33 uur per maand.' },
+  { question: 'Hoe tel ik uren en minuten bij elkaar op?', answer: 'Tel de uren en de minuten apart op. Kom je op 60 minuten of meer, zet dan elke 60 minuten om in een uur. 2:45 + 1:30 is 3 uur en 75 minuten, dus 4:15. Met <a href="#tijd-optellen">tijd optellen of aftrekken</a> reken je dit direct uit.' },
+  { question: 'Hoe bereken ik overuren?', answer: 'Vergelijk je gewerkte uren met je afgesproken uren. Bij een norm van 8 uur per dag en een werkdag van 9 uur en 15 minuten heb je 1:15 overuren, decimaal 1,25 uur. Of overuren per dag of per week tellen en hoe ze worden vergoed, staat in je contract of cao.' },
+  { question: 'Worden mijn ingevulde tijden opgeslagen?', answer: 'Nee. De calculator rekent in je browser en verstuurt je invoer niet. Gebruik je Link delen, dan staan je tijden in de link zelf, na het #-teken. Dat deel stuurt je browser niet mee naar de server, maar iedereen met wie je de link deelt, ziet de ingevulde tijden.' },
+];
+
+const schemas = [
+  webApplicationSchema({
+    name: 'Urencalculator: uren berekenen',
+    description,
+    path,
+    datePublished,
+    dateModified,
+    featureList: [
+      'Gewerkte uren berekenen met begin- en eindtijd en pauze',
+      'Meerdere dagen of een hele week optellen',
+      'Nachtdiensten over middernacht',
+      'Totaal in uren:minuten en decimale uren',
+      'Overuren boven een norm per dag of per week',
+      'Bruto bedrag met uurtarief en optionele overurentoeslag',
+      'Tijd optellen en aftrekken',
+      'Resultaat kopiëren, printen of delen via een link',
+    ],
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: '/' },
+    { name: 'Uren berekenen', url: path },
+  ]),
+  faqSchema(faq),
+];
+
+const related = [
+  { href: '/uren-bijhouden/', label: 'Uren bijhouden' },
+  { href: '/urenstaat-maken/', label: 'Urenstaat maken' },
+  { href: '/urenregistratie-excel/', label: 'Urenregistratie in Excel' },
+  { href: '/uren-factureren/', label: 'Uren factureren' },
+  { href: '/tijdschrijven/', label: 'Tijdschrijven' },
+];
+
+const toc = [
+  { href: '#zo-reken-je', label: 'Zo bereken je gewerkte uren' },
+  { href: '#minuten-naar-decimalen', label: 'Minuten naar decimalen' },
+  { href: '#overuren', label: 'Overuren en bruto bedrag' },
+  { href: '#arbeidstijdenwet', label: 'Pauzes en de Arbeidstijdenwet' },
+  { href: '#veelgestelde-vragen', label: 'Veelgestelde vragen' },
+];
+---
+
+<Base title={title} description={description} schemas={schemas}>
+  <article class="tool-page">
+    <header class="tool-head">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Kruimelpad">
+          <ol>
+            <li><a href="/">Home</a></li>
+            <li aria-current="page">Uren berekenen</li>
+          </ol>
+        </nav>
+        <span class="eyebrow">Gratis urencalculator</span>
+        <h1>Uren berekenen</h1>
+        <p class="tool-lead">Reken je gewerkte uren uit met begin- en eindtijd en pauze. Tel een hele week op, ook met nachtdiensten, en zie het totaal in uren en minuten én in decimalen.</p>
+        <ul class="tool-facts">
+          <li><Icon name="check" size={16} />Gratis, zonder account</li>
+          <li><Icon name="shield-check" size={16} />Rekent in je browser, niets wordt opgeslagen</li>
+          <li><Icon name="moon" size={16} />Ook voor nachtdiensten en overuren</li>
+        </ul>
+      </div>
+    </header>
+
+    <section class="tool-calc" aria-label="Uren berekenen">
+      <div class="container">
+        <WorkHoursCalculator />
+      </div>
+    </section>
+
+    <div class="container tool-body">
+      <div class="prose">
+        <p class="article-meta">
+          <Image src={appIcon} alt="" width={28} height={28} class="byline-icon" />
+          <span>Door <a href="/over-uurwerk/">{SITE.developer}</a>, maker van Uurwerk · Bijgewerkt op <time datetime={dateModified}>{formattedDate}</time></span>
+        </p>
+
+        <h2 id="zo-reken-je">Zo bereken je gewerkte uren</h2>
+        <p>Je gewerkte tijd is de eindtijd min de begintijd, min je pauze. Reken het verschil uit in uren en minuten en trek daarna de pauze af. Voor een week tel je de dagen bij elkaar op.</p>
+        <p class="callout formula"><Icon name="calculator" size={20} /><span><strong>Gewerkte uren = eindtijd − begintijd − pauze</strong></span></p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Rekenvoorbeeld: drie werkdagen">
+          <table>
+            <caption>Rekenvoorbeeld: drie werkdagen</caption>
+            <thead><tr><th scope="col">Dag</th><th scope="col">Tijden</th><th scope="col" class="num">Pauze</th><th scope="col" class="num">Gewerkt</th><th scope="col" class="num">Decimaal</th></tr></thead>
+            <tbody>
+              {example.map((row) => (
+                <tr><td>{row.day}</td><td>{row.start}–{row.end}</td><td class="num">{row.pause} min</td><td class="num">{formatHM(row.worked)}</td><td class="num strong">{formatDecimalHours(row.worked)}</td></tr>
+              ))}
+              <tr class="total-row"><th scope="row" colspan="3">Totaal</th><td class="num">{formatHM(exampleTotal)}</td><td class="num">{formatDecimalHours(exampleTotal)}</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Tel uren en minuten apart op en zet elke 60 minuten om in een uur. In het voorbeeld is 8:00 + 7:45 + 4:15 samen 19 uur en 60 minuten, dus precies 20 uur.</p>
+
+        <h3 id="nachtdienst">Uren over middernacht berekenen</h3>
+        <p>Ligt de eindtijd vóór de begintijd, dan eindigt de dienst de volgende dag. Tel dan 24 uur bij de eindtijd op. Een nachtdienst van 22:00 tot 06:30 duurt (6:30 + 24:00) − 22:00 = {formatHM(night.span)}. Met 30 minuten pauze werk je {formatHM(night.worked)} uur. De calculator herkent dit vanzelf en meldt het bij de dag.</p>
+
+        <h2 id="minuten-naar-decimalen">Minuten omrekenen naar decimalen</h2>
+        <p>Voor een urenstaat, loonstrook of factuur heb je vaak decimale uren nodig. Deel de minuten door 60: 45 minuten is 45 ÷ 60 = 0,75 uur. Zo is 7 uur en 45 minuten gelijk aan 7,75 uur. Andersom vermenigvuldig je het deel achter de komma met 60: 0,4 uur is 24 minuten.</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Minuten naar decimale uren, per 5 minuten">
+          <table class="decimal-table">
+            <caption>Minuten naar decimale uren, per 5 minuten</caption>
+            <thead><tr><th scope="col">Minuten</th><th scope="col" class="num">Uur</th><th scope="col">Minuten</th><th scope="col" class="num">Uur</th></tr></thead>
+            <tbody>
+              {fiveMinuteSteps.map(([left, right]) => (
+                <tr><td>{left}</td><td class="num strong">{minutesToDecimal(left)}</td><td>{right}</td><td class="num strong">{minutesToDecimal(right)}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <details class="more-table">
+          <summary>Toon alle minuten van 1 tot 60</summary>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Minuten naar decimale uren, alle minuten">
+            <table class="decimal-table">
+              <caption>Minuten naar decimale uren, afgerond op twee decimalen</caption>
+              <thead><tr><th scope="col">Min</th><th scope="col" class="num">Uur</th><th scope="col">Min</th><th scope="col" class="num">Uur</th><th scope="col">Min</th><th scope="col" class="num">Uur</th></tr></thead>
+              <tbody>
+                {everyMinute.map((minutes) => (
+                  <tr>{minutes.map((value) => (<Fragment><td>{value}</td><td class="num strong">{minutesToDecimal(value)}</td></Fragment>))}</tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+        <p class="callout"><Icon name="target" size={20} /><span><strong>7,30 uur is geen half acht.</strong> Achter de komma staan delen van een uur, geen minuten. 0,30 uur is 18 minuten, dus 7,30 uur is 7 uur en 18 minuten. Zeven en een half uur schrijf je als 7,50.</span></p>
+        <p>Reken je met een uurtarief, reken dan met de exacte minuten in plaats van een afgerond getal. Twintig minuten tegen € 60 per uur is € 20,00; met de afgeronde 0,33 uur kom je op € 19,80. De calculator rekent daarom in minuten en rondt alleen het eindbedrag af op centen.</p>
+
+        <h2 id="overuren">Overuren en bruto bedrag berekenen</h2>
+        <p>Vul onder <em>Overuren en bedrag</em> je normuren in, bijvoorbeeld 8 uur per dag of 38 uur per week. Of de norm per dag of per week geldt, maakt uit voor de uitkomst:</p>
+        <ul>
+          <li><strong>Per dag</strong> telt elke dag apart. Werk je maandag 9 uur en dinsdag 7 uur bij een norm van 8 uur per dag, dan heb je 1 overuur. Het uur dat je dinsdag minder werkte, zie je apart als ‘onder de norm’.</li>
+          <li><strong>Per week</strong> telt alleen het weektotaal. Dezelfde twee dagen tegen een norm van 16 uur per week geven geen overuren.</li>
+        </ul>
+        <p>Met een uurtarief of uurloon zie je ook het bruto bedrag: de uren maal het tarief, vóór loonheffing en zonder btw. Worden overuren tegen een hoger percentage betaald, vul dat dan in, bijvoorbeeld 125%. De wet regelt niets over het vergoeden van overwerk; volgens <a href={SOURCES.overuren} rel="noopener">Het Juridisch Loket</a> staat in je contract of cao of en hoe je overuren worden betaald.</p>
+
+        <h2 id="arbeidstijdenwet">Pauzes en werktijden volgens de Arbeidstijdenwet</h2>
+        <p>Ben je werknemer, dan gelden de regels van de Arbeidstijdenwet. Voor zelfstandigen geldt de wet niet, behalve bij werk dat gevaar kan opleveren, zoals voor vrachtwagenchauffeurs (<a href={SOURCES.arbeidstijdenwet} rel="noopener">Rijksoverheid</a>). Volgens de <a href={SOURCES.pauzes} rel="noopener">Rijksoverheid over pauzes</a> geldt:</p>
+        <ul>
+          <li>Werk je langer dan 5,5 uur, dan heb je recht op minimaal 30 minuten pauze. Die mag je splitsen in twee keer een kwartier.</li>
+          <li>Werk je langer dan 10 uur, dan heb je recht op 45 minuten pauze, te splitsen in pauzes van minimaal een kwartier.</li>
+          <li>Een cao kan andere afspraken maken, maar na 5,5 uur werken blijft minimaal één pauze van 15 minuten verplicht.</li>
+          <li>Pauze is geen werktijd. Tijdens je pauze heb je geen recht op loon, tenzij je contract of cao iets anders regelt.</li>
+        </ul>
+        <p>Voor werknemers van 18 jaar en ouder gelden ook maximale werktijden: 12 uur per dienst en 60 uur per week. Over een periode van 4 weken mag je gemiddeld 55 uur per week werken, over 16 weken gemiddeld 48 uur (<a href={SOURCES.werktijden} rel="noopener">Arboportaal</a>). Voor nachtdiensten, jongeren en sommige sectoren gelden aanvullende regels.</p>
+        <p class="source-note">Bronnen gecontroleerd op {sourcesChecked}. De calculator rekent je uren uit, maar controleert niet of een rooster aan deze regels voldoet.</p>
+
+        <h2 id="uurwerk">Uren bijhouden in plaats van achteraf uitrekenen</h2>
+        <figure class="guide-figure">
+          <div class="iphone"><Image src={entryScreen} alt="Handmatige ureninvoer in Uurwerk met starttijd, eindtijd, pauze en berekend totaal" width={230} widths={[230, 460]} sizes="230px" loading="lazy" /></div>
+          <figcaption>In Uurwerk vul je start- en eindtijd en pauze in. De app rekent het totaal uit en bewaart het bij de klant en het project.</figcaption>
+        </figure>
+        <p>Reken je elke week of maand je uren opnieuw uit voor een urenstaat of factuur? Dan is het handiger om ze direct vast te leggen. In <a href="/">Uurwerk, de urenregistratie-app voor iPhone</a> van deze website, start je een timer of vul je begin, einde en pauze in. De app telt je uren per klant en project op en zet open uren om in een conceptfactuur. Urenregistratie is gratis; voor facturen versturen is <a href="/urenregistratie-app-gratis/">Uurwerk Pro</a> nodig.</p>
+        <p>Werk je liever in een spreadsheet? Download een <a href="/urenstaat-maken/">gratis urenstaat in Excel of PDF</a> of bekijk de <a href="/urenregistratie-excel/">Excel-formules voor pauzes en overuren</a>.</p>
+
+        <section class="tool-faq" aria-labelledby="veelgestelde-vragen">
+          <h2 id="veelgestelde-vragen">Veelgestelde vragen</h2>
+          <Faq entries={faq} />
+        </section>
+      </div>
+
+      <aside class="tool-aside">
+        <nav class="aside-nav aside-toc" aria-labelledby="op-deze-pagina">
+          <h2 id="op-deze-pagina">Op deze pagina</h2>
+          <ul>
+            <li><a href="#rekenmachine">Urencalculator</a></li>
+            <li><a href="#tijd-optellen">Tijd optellen of aftrekken</a></li>
+            {toc.map((item) => (<li><a href={item.href}>{item.label}</a></li>))}
+          </ul>
+        </nav>
+        <nav class="aside-nav" aria-labelledby="verder-lezen">
+          <h2 id="verder-lezen">Verder lezen</h2>
+          <ul>
+            {related.map((item) => (<li><a href={item.href}>{item.label}<Icon name="arrow-right" size={16} /></a></li>))}
+          </ul>
+        </nav>
+      </aside>
+    </div>
+  </article>
+
+  <CtaBanner
+    title="Nooit meer uren uitrekenen"
+    text="Met Uurwerk voor iPhone registreer je uren met een timer of begin- en eindtijd en zie je je totalen per klant en project. Urenregistratie en conceptfacturen zijn gratis; voor facturen versturen is Pro nodig."
+  />
+</Base>
+
+<style>
+  .tool-head {
+    padding: 40px 0 36px;
+  }
+
+  .tool-head .eyebrow {
+    margin: 22px 0 10px;
+  }
+
+  .tool-head h1 {
+    margin: 0 0 14px;
+    font-size: clamp(2.25rem, 5vw, 3.5rem);
+    line-height: 1.04;
+    letter-spacing: -0.036em;
+  }
+
+  .tool-lead {
+    max-width: 720px;
+    margin: 0;
+    color: var(--ink-2);
+    font-size: clamp(1.0625rem, 1.7vw, 1.1875rem);
+    line-height: 1.55;
+  }
+
+  .tool-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tool-facts li {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 0.90625rem;
+    font-weight: 500;
+  }
+
+  .tool-facts :global(svg) {
+    color: var(--sage-deep);
+  }
+
+  .tool-calc {
+    padding-bottom: 24px;
+  }
+
+  .tool-body {
+    display: grid;
+    grid-template-columns: minmax(0, 680px) 280px;
+    justify-content: space-between;
+    gap: 64px;
+    align-items: start;
+    padding-top: 48px;
+    padding-bottom: 112px;
+  }
+
+  .article-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink-3);
+    font-size: 0.90625rem !important;
+    line-height: 1.4 !important;
+  }
+
+  .article-meta a {
+    color: inherit;
+  }
+
+  .article-meta :global(.byline-icon) {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+  }
+
+  .prose > h2:first-of-type {
+    margin-top: 32px;
+  }
+
+  .formula {
+    align-items: center;
+  }
+
+  .formula strong {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    letter-spacing: -0.012em;
+  }
+
+  .decimal-table td,
+  .decimal-table th {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .more-table summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    color: var(--sage-deep);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .more-table[open] summary {
+    margin-bottom: 12px;
+  }
+
+  .more-table .table-scroll {
+    margin-bottom: 0;
+  }
+
+  .source-note {
+    font-size: 0.875rem !important;
+    color: var(--ink-3) !important;
+  }
+
+  .tool-faq {
+    margin-top: 56px;
+  }
+
+  .tool-faq h2 {
+    margin: 0 0 20px;
+  }
+
+  .tool-aside {
+    position: sticky;
+    top: 96px;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .aside-nav h2 {
+    margin: 0 0 12px;
+    font-family: var(--font-stack);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--sage);
+  }
+
+  .aside-nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .aside-nav li {
+    margin: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .aside-nav a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    color: var(--ink);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.35;
+    text-decoration: none;
+  }
+
+  .aside-toc a {
+    color: var(--ink-2);
+  }
+
+  .aside-nav a:hover {
+    color: var(--sage-deep);
+  }
+
+  .aside-nav a :global(svg) {
+    flex-shrink: 0;
+    color: var(--sage-deep);
+  }
+
+  @media (max-width: 959px) {
+    .tool-body {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 48px;
+    }
+
+    .tool-aside {
+      position: static;
+      max-width: 680px;
+    }
+
+    .aside-toc {
+      display: none;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .tool-head {
+      padding: 22px 0 24px;
+    }
+
+    .tool-head .eyebrow {
+      margin: 18px 0 8px;
+    }
+
+    .tool-lead {
+      font-size: 1rem;
+    }
+
+    .tool-facts {
+      gap: 4px 14px;
+      margin-top: 12px;
+    }
+
+    .tool-facts li {
+      font-size: 0.8125rem;
+    }
+
+    .tool-facts li:last-child {
+      display: none;
+    }
+
+    .tool-body {
+      padding-top: 36px;
+      padding-bottom: 72px;
+    }
+
+    .article-meta {
+      font-size: 0.8125rem !important;
+    }
+  }
+</style>
