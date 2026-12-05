@@ -6,7 +6,7 @@ App Store: <https://apps.apple.com/app/id6781654951>.
 
 ## Stack
 
-- [Astro](https://astro.build) (statische output, kleine scripts voor het mobiele menu, de rekenhulp en conversie-events)
+- [Astro](https://astro.build) (statische output, kleine scripts voor het mobiele menu, de rekenhulpen en conversie-events)
 - Ingebouwde beeldoptimalisatie via `astro:assets` (WebP, responsive `srcset`)
 - `@astrojs/sitemap` voor `sitemap-index.xml`
 - Geen frameworks, geen webfonts (systeemfontstack), CSS wordt inline gebouwd
@@ -20,7 +20,7 @@ App Store: <https://apps.apple.com/app/id6781654951>.
 | `npm run astro -- dev status` | Status van de achtergrondserver |
 | `npm run astro -- dev logs` | Logs van de achtergrondserver |
 | `npm run astro -- dev stop` | Achtergrondserver stoppen |
-| `npm test` | Rekenregels en grensgevallen van de urencriteriumcalculator controleren |
+| `npm test` | Rekenregels en grensgevallen van de urencalculator en de urencriteriumcalculator controleren |
 | `npm run build` | Productie-build naar `./dist/` |
 | `npm run preview` | Build lokaal bekijken |
 
