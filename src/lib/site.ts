@@ -27,6 +27,7 @@ export const NAV_LINKS: NavLink[] = [
   { label: 'Urenregistratie', href: '/urenregistratie/' },
   { label: 'Functies', href: '/#functies' },
   { label: 'Urenstaat', href: '/urenstaat-maken/' },
+  { label: 'Uren berekenen', href: '/uren-berekenen/' },
   { label: 'Gidsen', href: '/#gidsen' },
   { label: 'Gratis & Pro', href: '/urenregistratie-app-gratis/' },
 ];
@@ -180,6 +181,24 @@ export const RELATED_GUIDES: Record<string, string[]> = {
   'urenregistratie-bouw': ['urenstaat-maken', 'uren-factureren', 'urenregistratie-zzp'],
   'online-urenregistratie': ['tijdschrijven', 'urenregistratie-app-gratis', 'urenregistratie-software', 'tijdregistratie'],
 };
+
+export const TOOLS = [
+  {
+    title: 'Uren berekenen: gratis urencalculator',
+    href: '/uren-berekenen/',
+    description: 'Bereken gewerkte uren met begin- en eindtijd en pauze, tel een week op (ook nachtdiensten) en zie uren:minuten, decimalen, overuren en bruto bedrag. Ook tijd optellen en aftrekken.',
+  },
+  {
+    title: 'Urencriterium berekenen',
+    href: '/urencriterium/#rekenhulp',
+    description: 'Bereken hoeveel uur per week je nog nodig hebt om op 1.225 uur uit te komen.',
+  },
+  {
+    title: 'Gratis urenstaat in Excel en PDF',
+    href: '/urenstaat-maken/#downloads',
+    description: 'Leeg sjabloon, ingevuld voorbeeld en een printbare urenlijst, zonder account.',
+  },
+] as const;
 
 export const PRODUCT_FEATURES = [
   { label: 'Timer en handmatige ureninvoer', free: true },

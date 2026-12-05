@@ -115,6 +115,37 @@ export function websiteSchema() {
   };
 }
 
+/** Gratis rekenhulp die in de browser werkt; geen beoordelingen of aantallen. */
+export function webApplicationSchema(options: {
+  name: string;
+  description: string;
+  path: string;
+  featureList: string[];
+  datePublished: string;
+  dateModified: string;
+}) {
+  const url = new URL(options.path, SITE.url).href;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    '@id': `${url}#calculator`,
+    name: options.name,
+    description: options.description,
+    url,
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Webbrowser',
+    browserRequirements: 'Vereist JavaScript',
+    isAccessibleForFree: true,
+    inLanguage: 'nl',
+    datePublished: options.datePublished,
+    dateModified: options.dateModified,
+    featureList: options.featureList,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+    creator: { '@type': 'Person', '@id': ENTITY_IDS.person, name: SITE.developer },
+    publisher: { '@type': 'Organization', '@id': ENTITY_IDS.organization, name: SITE.publisher },
+  };
+}
+
 export function faqSchema(entries: FaqEntry[]) {
   return {
     '@context': 'https://schema.org',

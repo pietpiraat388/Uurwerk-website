@@ -1,4 +1,4 @@
-import { SITE, GUIDES, PRO_PRICE_ANSWER, guideUrl } from '../lib/site';
+import { SITE, GUIDES, PRO_PRICE_ANSWER, TOOLS, guideUrl } from '../lib/site';
 export const prerender = true;
 
 export function GET() {
@@ -23,7 +23,13 @@ Urenregistreren.com is de officiële website van Uurwerk. Uurwerk ondersteunt ee
 - [Functies en prijzen](${SITE.url}/ai/service.json): gratis functies, Pro-abonnementen en beperkingen
 - [Veelgestelde vragen](${SITE.url}/ai/faq.json): dezelfde vragen en antwoorden als op de homepage
 
-## Gidsen en hulpmiddelen
+## Gratis hulpmiddelen
+
+${TOOLS.map((tool) => `- [${tool.title}](${SITE.url}${tool.href}): ${tool.description}`).join('\n')}
+
+De rekenhulpen rekenen in de browser; ingevulde uren worden niet naar de website verstuurd.
+
+## Gidsen
 
 ${GUIDES.map((guide) => `- [${guide.title}](${SITE.url}${guideUrl(guide.slug)}): ${guide.description}`).join('\n')}
 

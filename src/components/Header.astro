@@ -139,7 +139,23 @@ const activeHref =
     font-weight: 500;
     line-height: 1.4;
     text-decoration: none;
+    white-space: nowrap;
     transition: background-color 0.15s var(--ease-out), color 0.15s var(--ease-out);
+  }
+
+  @media (min-width: 900px) and (max-width: 1079px) {
+    .header-inner {
+      grid-template-columns: auto 1fr auto;
+    }
+
+    .site-nav ul {
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .site-nav a {
+      padding: 8px 9px;
+    }
   }
 
   .site-nav a:hover {

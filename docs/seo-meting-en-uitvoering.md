@@ -38,9 +38,9 @@ De vier regels tellen op tot 42 vertoningen; 35 gaan naar de urenstaatpagina. De
 | --- | --- | --- |
 | `app_store_click` | Klik op een App Store-link | `page`, `placement` |
 | `template_download` | Klik op een lokale downloadlink | `page`, `placement`, `file` |
-| `hours_calculator_complete` | Geldige berekening | `page`, `placement` |
+| `hours_calculator_complete` | Geldige berekening (op `/uren-berekenen/` één keer per paginabezoek) | `page`, `placement` (`hours-calculator` of `uren-berekenen`) |
 
-Een downloadklik bewijst niet dat een bestand is opgeslagen; een App Store-klik is geen installatie of aankoop. De rekenhulp geeft geen ingevulde uren of weken door. URL-querystrings worden niet meegestuurd.
+Een downloadklik bewijst niet dat een bestand is opgeslagen; een App Store-klik is geen installatie of aankoop. De rekenhulpen geven geen ingevulde uren, tijden of bedragen door. URL-querystrings worden niet meegestuurd. De deellink van `/uren-berekenen/` zet de ingevulde tijden in het URL-fragment (`#…`); browsers sturen dat niet naar de server.
 
 Na keuze van de analyticsdienst: voeg één adapter toe die deze events doorzet, sluit paginabezoeken aan, controleer de verwerking en pas de privacyinformatie aan op de daadwerkelijke inrichting. Eventontvangst is lokaal getest; er is nog geen dashboard of productiekoppeling. Er staan geen credentials in de broncode.
 

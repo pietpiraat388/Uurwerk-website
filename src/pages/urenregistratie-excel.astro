@@ -69,7 +69,7 @@ const faq: FaqEntry[] = [
       <tr><th scope="row">Overuren boven 8 uur per dag</th><td><code>=MAX(0;E3-8)</code></td><td>0,25</td></tr>
     </tbody>
   </table></div>
-  <p>Excel bewaart een tijd als deel van een dag; vermenigvuldigen met 24 geeft uren. De pauzeminuten deel je door 60 en trek je af. Dit werkt voor een begin- en eindtijd op dezelfde dag. Bij werk over middernacht leg je bij beide tijden ook de volledige datum vast. Controleer lege cellen, negatieve uitkomsten en te lange pauzes voordat je totalen gebruikt.</p>
+  <p>Excel bewaart een tijd als deel van een dag; vermenigvuldigen met 24 geeft uren. De pauzeminuten deel je door 60 en trek je af. Dit werkt voor een begin- en eindtijd op dezelfde dag. Bij werk over middernacht leg je bij beide tijden ook de volledige datum vast. Controleer lege cellen, negatieve uitkomsten en te lange pauzes voordat je totalen gebruikt. Een uitkomst narekenen kan met de <a href="/uren-berekenen/">urencalculator</a>, die nachtdiensten zelf herkent.</p>
   <h3>Overuren bijhouden in Excel</h3>
   <p>Voeg een kolom toe met <code>=MAX(0;E2-8)</code> en vervang de 8 door je eigen afgesproken uren per dag. De functie MAX voorkomt negatieve overuren op een korte dag. Reken je liever per week, trek dan je contracturen af van het weektotaal: <code>=MAX(0;SOM(E2:E6)-36)</code>. De registratie laat zien hoeveel je meer hebt gewerkt. Of dat overwerk is en wat ertegenover staat, bepaalt je contract of cao.</p>
 
