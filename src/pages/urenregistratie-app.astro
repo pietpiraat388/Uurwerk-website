@@ -56,7 +56,7 @@ const faq: FaqEntry[] = [
   schemas={[comparisonItemListSchema(pageUrl)]}
 >
   <h2 id="vergelijkingstabel">De {count} apps in één tabel</h2>
-  <p>Per app staat wat je ervoor nodig hebt, wat gratis is, wat de goedkoopste betaalde optie met uren kost, en of facturen, teams en Nederlands erin zitten.</p>
+  <p>Per app staat op welke apparaten hij werkt, of hij geschikt is voor teams, wat gratis is, wat de goedkoopste betaalde optie met uren kost, en of facturen en Nederlands erin zitten.</p>
   <p class="comparison-hint app-table-hint">Schuif de tabel opzij om alle kolommen te bekijken.</p>
   <div class="table-scroll comparison-table app-table" tabindex="0" role="region" aria-label={`${count} urenregistratie-apps vergeleken`}>
     <table>
@@ -65,10 +65,10 @@ const faq: FaqEntry[] = [
         <tr>
           <th scope="col">App</th>
           <th scope="col">Platform</th>
+          <th scope="col">Teams</th>
           <th scope="col">Gratis plan</th>
           <th scope="col">Prijs</th>
           <th scope="col">Facturen</th>
-          <th scope="col">Teams</th>
           <th scope="col">Nederlands</th>
         </tr>
       </thead>
@@ -77,10 +77,10 @@ const faq: FaqEntry[] = [
           <tr>
             <th scope="row"><a href={`#${app.id}`}>{app.name}</a></th>
             <td>{app.platform}</td>
+            <td>{app.teams}</td>
             <td>{app.free}</td>
             <td>{app.price}</td>
             <td>{app.invoicing}</td>
-            <td>{app.teams}</td>
             <td>{app.dutch}</td>
           </tr>
         ))}
