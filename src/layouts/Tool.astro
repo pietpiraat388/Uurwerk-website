@@ -1,0 +1,345 @@
+---
+import { Image } from 'astro:assets';
+import Base from './Base.astro';
+import Faq from '../components/Faq.astro';
+import CtaBanner from '../components/CtaBanner.astro';
+import Icon from '../components/Icon.astro';
+import appIcon from '../assets/app-icon.png';
+import { CALCULATORS, SITE } from '../lib/site';
+import type { FaqEntry } from '../lib/schema';
+
+interface Link {
+  href: string;
+  label: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  schemas: object[];
+  path: string;
+  /** Naam in het kruimelpad. */
+  crumb: string;
+  eyebrow: string;
+  h1: string;
+  /** Het directe antwoord op de hoofdvraag van de pagina; staat direct onder de H1. */
+  lead: string;
+  facts: { icon: string; text: string }[];
+  calcLabel: string;
+  dateModified: string;
+  faq: FaqEntry[];
+  toc: Link[];
+  related: Link[];
+  ctaTitle: string;
+  ctaText: string;
+}
+
+const { title, description, schemas, path, crumb, eyebrow, h1, lead, facts, calcLabel, dateModified, faq, toc, related, ctaTitle, ctaText } = Astro.props;
+const formattedDate = new Intl.DateTimeFormat('nl-NL', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(dateModified));
+const otherCalculators = CALCULATORS.filter((calculator) => calculator.href !== path);
+---
+
+<Base title={title} description={description} schemas={schemas}>
+  <article class="tool-page">
+    <header class="tool-head">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Kruimelpad">
+          <ol>
+            <li><a href="/">Home</a></li>
+            <li aria-current="page">{crumb}</li>
+          </ol>
+        </nav>
+        <span class="eyebrow">{eyebrow}</span>
+        <h1>{h1}</h1>
+        <p class="tool-lead">{lead}</p>
+        <ul class="tool-facts">
+          {facts.map((fact) => (<li><Icon name={fact.icon} size={16} />{fact.text}</li>))}
+        </ul>
+      </div>
+    </header>
+
+    <section class="tool-calc" aria-label={calcLabel}>
+      <div class="container">
+        <slot name="calc" />
+      </div>
+    </section>
+
+    <div class="container tool-body">
+      <div class="prose">
+        <p class="article-meta">
+          <Image src={appIcon} alt="" width={28} height={28} class="byline-icon" />
+          <span>Door <a href="/over-uurwerk/">{SITE.developer}</a>, maker van Uurwerk · Bijgewerkt op <time datetime={dateModified}>{formattedDate}</time></span>
+        </p>
+
+        <slot />
+
+        <section class="tool-faq" aria-labelledby="veelgestelde-vragen">
+          <h2 id="veelgestelde-vragen">Veelgestelde vragen</h2>
+          <Faq entries={faq} />
+        </section>
+      </div>
+
+      <aside class="tool-aside">
+        <nav class="aside-nav aside-toc" aria-labelledby="op-deze-pagina">
+          <h2 id="op-deze-pagina">Op deze pagina</h2>
+          <ul>
+            {toc.map((item) => (<li><a href={item.href}>{item.label}</a></li>))}
+          </ul>
+        </nav>
+        <nav class="aside-nav" aria-labelledby="meer-rekentools">
+          <h2 id="meer-rekentools">Meer rekentools</h2>
+          <ul>
+            {otherCalculators.map((item) => (<li><a href={item.href}>{item.label}<Icon name="arrow-right" size={16} /></a></li>))}
+          </ul>
+        </nav>
+        <nav class="aside-nav" aria-labelledby="verder-lezen">
+          <h2 id="verder-lezen">Verder lezen</h2>
+          <ul>
+            {related.map((item) => (<li><a href={item.href}>{item.label}<Icon name="arrow-right" size={16} /></a></li>))}
+          </ul>
+        </nav>
+      </aside>
+    </div>
+  </article>
+
+  <CtaBanner title={ctaTitle} text={ctaText} />
+</Base>
+
+<style>
+  .tool-head {
+    padding: 40px 0 36px;
+  }
+
+  .tool-head .eyebrow {
+    margin: 22px 0 10px;
+  }
+
+  .tool-head h1 {
+    margin: 0 0 14px;
+    font-size: clamp(2.25rem, 5vw, 3.5rem);
+    line-height: 1.04;
+    letter-spacing: -0.036em;
+  }
+
+  .tool-lead {
+    max-width: 720px;
+    margin: 0;
+    color: var(--ink-2);
+    font-size: clamp(1.0625rem, 1.7vw, 1.1875rem);
+    line-height: 1.55;
+  }
+
+  .tool-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tool-facts li {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 0.90625rem;
+    font-weight: 500;
+  }
+
+  .tool-facts :global(svg) {
+    color: var(--sage-deep);
+  }
+
+  .tool-calc {
+    padding-bottom: 24px;
+  }
+
+  .tool-body {
+    display: grid;
+    grid-template-columns: minmax(0, 680px) 280px;
+    justify-content: space-between;
+    gap: 64px;
+    align-items: start;
+    padding-top: 48px;
+    padding-bottom: 112px;
+  }
+
+  .article-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink-3);
+    font-size: 0.90625rem !important;
+    line-height: 1.4 !important;
+  }
+
+  .article-meta a {
+    color: inherit;
+  }
+
+  .article-meta :global(.byline-icon) {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+  }
+
+  .prose > :global(h2:first-of-type) {
+    margin-top: 32px;
+  }
+
+  .prose :global(.formula) {
+    align-items: center;
+  }
+
+  .prose :global(.formula strong) {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    letter-spacing: -0.012em;
+  }
+
+  .prose :global(.decimal-table td),
+  .prose :global(.decimal-table th) {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .prose :global(.more-table summary) {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    color: var(--sage-deep);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .prose :global(.more-table[open] summary) {
+    margin-bottom: 12px;
+  }
+
+  .prose :global(.more-table .table-scroll) {
+    margin-bottom: 0;
+  }
+
+  .prose :global(.source-note) {
+    font-size: 0.875rem !important;
+    color: var(--ink-3) !important;
+  }
+
+  .tool-faq {
+    margin-top: 56px;
+  }
+
+  .tool-faq h2 {
+    margin: 0 0 20px;
+  }
+
+  .tool-aside {
+    position: sticky;
+    top: 96px;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .aside-nav h2 {
+    margin: 0 0 12px;
+    font-family: var(--font-stack);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--sage);
+  }
+
+  .aside-nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .aside-nav li {
+    margin: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .aside-nav a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    color: var(--ink);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.35;
+    text-decoration: none;
+  }
+
+  .aside-toc a {
+    color: var(--ink-2);
+  }
+
+  .aside-nav a:hover {
+    color: var(--sage-deep);
+  }
+
+  .aside-nav a :global(svg) {
+    flex-shrink: 0;
+    color: var(--sage-deep);
+  }
+
+  @media (max-width: 959px) {
+    .tool-body {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 48px;
+    }
+
+    .tool-aside {
+      position: static;
+      max-width: 680px;
+    }
+
+    .aside-toc {
+      display: none;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .tool-head {
+      padding: 22px 0 24px;
+    }
+
+    .tool-head .eyebrow {
+      margin: 18px 0 8px;
+    }
+
+    .tool-lead {
+      font-size: 1rem;
+    }
+
+    .tool-facts {
+      gap: 4px 14px;
+      margin-top: 12px;
+    }
+
+    .tool-facts li {
+      font-size: 0.8125rem;
+    }
+
+    .tool-facts li:last-child {
+      display: none;
+    }
+
+    .tool-body {
+      padding-top: 36px;
+      padding-bottom: 72px;
+    }
+
+    .article-meta {
+      font-size: 0.8125rem !important;
+    }
+  }
+</style>

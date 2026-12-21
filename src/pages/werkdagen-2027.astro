@@ -1,0 +1,166 @@
+---
+import Tool from '../layouts/Tool.astro';
+import WorkdaysCalculator from '../components/WorkdaysCalculator.astro';
+import Icon from '../components/Icon.astro';
+import { breadcrumbSchema, faqSchema, webApplicationSchema, type FaqEntry } from '../lib/schema';
+import { URENCRITERIUM, dutchHolidays, workdaysByMonth, workdaysInYear, yearPlan } from '../lib/rekentools.mjs';
+
+const YEAR = 2027;
+const path = '/werkdagen-2027/';
+const title = 'Werkdagen 2027: per maand en per jaar, met werkuren | Uurwerk';
+const description = 'Hoeveel werkdagen heeft 2027? 256 werkdagen na feestdagen, per maand uitgesplitst, met werkuren per jaar en declarabele uren voor zzp’ers tegenover het urencriterium.';
+const datePublished = '2026-12-21';
+const dateModified = '2026-12-21';
+const sourcesChecked = '21 december 2026';
+const HOLIDAY_SOURCE = 'https://www.rijksoverheid.nl/documenten/vraag-en-antwoord/arbeidsovereenkomst-en-cao/officiele-feestdagen';
+
+const number = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1 });
+const dayMonth = new Intl.DateTimeFormat('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+const monthName = new Intl.DateTimeFormat('nl-NL', { month: 'long', timeZone: 'UTC' });
+
+const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+const months = workdaysByMonth(YEAR);
+const monthsOptional = workdaysByMonth(YEAR, { optionalOff: true });
+const year = workdaysInYear(YEAR);
+const yearOptional = workdaysInYear(YEAR, { optionalOff: true });
+const holidays = dutchHolidays(YEAR).map((holiday) => ({
+  ...holiday,
+  label: dayMonth.format(holiday.date),
+  weekday: holiday.date.getUTCDay() >= 1 && holiday.date.getUTCDay() <= 5,
+}));
+const weekdayHolidays = holidays.filter((holiday) => holiday.weekday && !holiday.optional);
+const otherYears = [2026, 2027, 2028].map((value) => ({ year: value, ...workdaysInYear(value) }));
+const weeklyHours = [40, 38, 36, 32, 24];
+const plan = yearPlan({ year: YEAR, minutesPerDay: 480, vacationDays: 25, billablePercent: 60 });
+const perWorkday = number.format(URENCRITERIUM / year.workdays);
+const perAvailableDay = number.format(URENCRITERIUM / plan.available);
+const fullTimeHours = number.format(year.workdays * 8);
+
+const faq: FaqEntry[] = [
+  { question: `Hoeveel werkdagen heeft ${YEAR}?`, answer: `${YEAR} heeft ${year.weekdays} weekdagen van maandag tot en met vrijdag. Daarvan vallen ${year.holidays} feestdagen op een werkdag, zodat je ${year.workdays} werkdagen overhoudt. Ben je ook vrij op Goede Vrijdag en Bevrijdingsdag, dan zijn het er ${yearOptional.workdays}.` },
+  { question: 'Hoeveel werkdagen zitten er in een jaar?', answer: `Een jaar heeft 260 tot 262 weekdagen. Na de feestdagen die op een werkdag vallen, houd je 254 tot 257 werkdagen over: in 2026 zijn het er ${otherYears[0].workdays}, in 2027 ${otherYears[1].workdays} en in 2028 ${otherYears[2].workdays}.` },
+  { question: `Hoeveel werkuren heeft ${YEAR}?`, answer: `Bij een werkweek van 40 uur, dus 8 uur per dag, heeft ${YEAR} ${fullTimeHours} werkuren: ${year.workdays} werkdagen × 8 uur. Bij 36 uur per week is dat ${number.format(year.workdays * 7.2)} uur. Vakantiedagen gaan daar nog af.` },
+  { question: `Hoeveel werkdagen heeft een maand in ${YEAR}?`, answer: `Tussen ${Math.min(...months.map((month) => month.workdays))} en ${Math.max(...months.map((month) => month.workdays))}. Mei heeft er het minst door Hemelvaartsdag en Tweede Pinksterdag; december heeft er ${months[11].workdays}, omdat beide kerstdagen in het weekend vallen.` },
+  { question: 'Hoeveel uur moet ik per werkdag werken voor het urencriterium?', answer: `Het urencriterium is ${number.format(URENCRITERIUM)} uur per kalenderjaar. Over ${year.workdays} werkdagen is dat gemiddeld ${perWorkday} uur per dag. Neem je 25 dagen vakantie, dan is het ${perAvailableDay} uur per werkdag. Alle uren voor je onderneming tellen mee, ook administratie en acquisitie.` },
+  { question: 'Zijn Goede Vrijdag en 5 mei vrije dagen?', answer: 'Het zijn officiële feestdagen, maar er is geen wet die bepaalt dat je dan vrij bent. Of je vrij bent, staat in je cao of arbeidsovereenkomst. Daarom tellen ze op deze pagina standaard als werkdag; in de rekenhulp kun je ze als vrij aanvinken.' },
+];
+
+const schemas = [
+  webApplicationSchema({
+    name: `Werkdagen en werkuren ${YEAR} berekenen`,
+    description,
+    path,
+    datePublished,
+    dateModified,
+    featureList: [
+      'Werkdagen per jaar na Nederlandse feestdagen, voor 2026, 2027 en 2028',
+      'Goede Vrijdag en Bevrijdingsdag als vrije dag mee te rekenen',
+      'Werkuren per jaar uit uren per werkdag en vrije dagen',
+      'Declarabele uren voor zzp’ers',
+      'Vergelijking met het urencriterium van 1.225 uur',
+    ],
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: '/' },
+    { name: `Werkdagen ${YEAR}`, url: path },
+  ]),
+  faqSchema(faq),
+];
+
+const toc = [
+  { href: '#rekenmachine', label: 'Rekenhulp werkuren' },
+  { href: '#per-maand', label: `Werkdagen per maand` },
+  { href: '#feestdagen', label: `Feestdagen ${YEAR}` },
+  { href: '#werkuren', label: 'Werkuren per jaar' },
+  { href: '#per-jaar', label: 'Werkdagen in een jaar' },
+  { href: '#zzp', label: 'Urencriterium en declarabele uren' },
+  { href: '#veelgestelde-vragen', label: 'Veelgestelde vragen' },
+];
+
+const related = [
+  { href: '/urencriterium/', label: 'Urencriterium zzp' },
+  { href: '/urenregistratie-zzp/', label: 'Urenregistratie voor zzp’ers' },
+  { href: '/urenstaat-maken/', label: 'Urenstaat maken' },
+  { href: '/uren-bijhouden/', label: 'Uren bijhouden' },
+];
+
+const facts = [
+  { icon: 'calendar', text: `${year.workdays} werkdagen in ${YEAR}` },
+  { icon: 'check', text: 'Met alle feestdagen' },
+  { icon: 'briefcase', text: 'Met urencriterium voor zzp’ers' },
+];
+---
+
+<Tool
+  title={title}
+  description={description}
+  schemas={schemas}
+  path={path}
+  crumb={`Werkdagen ${YEAR}`}
+  eyebrow="Werkdagen en werkuren"
+  h1={`Werkdagen ${YEAR}`}
+  lead={`${YEAR} heeft ${year.weekdays} weekdagen. Na de ${year.holidays} feestdagen die op een werkdag vallen, houd je ${year.workdays} werkdagen over: ${fullTimeHours} werkuren bij 8 uur per dag. Ben je ook vrij op Goede Vrijdag en 5 mei, dan zijn het ${yearOptional.workdays} werkdagen.`}
+  facts={facts}
+  calcLabel={`Werkuren ${YEAR} berekenen`}
+  dateModified={dateModified}
+  faq={faq}
+  toc={toc}
+  related={related}
+  ctaTitle={`Houd je uren in ${YEAR} bij`}
+  ctaText="Met Uurwerk voor iPhone registreer je uren met een timer of begin- en eindtijd, per klant en project. Zo zie je gedurende het jaar of je op koers ligt. Urenregistratie en conceptfacturen zijn gratis; voor facturen versturen is Pro nodig."
+>
+  <WorkdaysCalculator slot="calc" year={YEAR} years={[2026, 2027, 2028]} />
+
+  <h2 id="per-maand">Werkdagen per maand in {YEAR}</h2>
+  <p>Een werkdag is hier maandag tot en met vrijdag, zonder feestdag. De laatste kolom geldt als je ook vrij bent op Goede Vrijdag (26 maart) en Bevrijdingsdag (5 mei).</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label={`Werkdagen per maand in ${YEAR}`}>
+    <table>
+      <caption>Werkdagen per maand in {YEAR}</caption>
+      <thead><tr><th scope="col">Maand</th><th scope="col" class="num">Weekdagen</th><th scope="col" class="num">Feestdagen</th><th scope="col" class="num">Werkdagen</th><th scope="col" class="num">Ook 26 mrt en 5 mei vrij</th></tr></thead>
+      <tbody>
+        {months.map((month, index) => (
+          <tr><td>{capitalize(monthName.format(new Date(Date.UTC(YEAR, index, 1))))}</td><td class="num">{month.weekdays}</td><td class="num">{month.holidays}</td><td class="num strong">{month.workdays}</td><td class="num">{monthsOptional[index].workdays}</td></tr>
+        ))}
+        <tr class="total-row"><th scope="row">Totaal</th><td class="num">{year.weekdays}</td><td class="num">{year.holidays}</td><td class="num">{year.workdays}</td><td class="num">{yearOptional.workdays}</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="feestdagen">Feestdagen in {YEAR}</h2>
+  <p>Dit zijn de officiële feestdagen in {YEAR} volgens de <a href={HOLIDAY_SOURCE} rel="noopener">Rijksoverheid</a>. Zonder Goede Vrijdag en 5 mei vallen er {weekdayHolidays.length} op een werkdag; beide kerstdagen vallen dit jaar in het weekend.</p>
+  <ul>
+    {holidays.map((holiday) => (
+      <li><strong>{holiday.name}:</strong> {holiday.label}{holiday.optional ? ' (vrij als je cao of contract dat regelt)' : holiday.weekday ? '' : ' (weekend)'}</li>
+    ))}
+  </ul>
+  <p class="source-note">Feestdagen gecontroleerd op {sourcesChecked}. Er is geen wet die bepaalt dat feestdagen vrije dagen zijn; dat staat in je cao of arbeidsovereenkomst.</p>
+
+  <h2 id="werkuren">Werkuren per jaar in {YEAR}</h2>
+  <p>Vermenigvuldig het aantal werkdagen met je uren per dag. Bij 40 uur per week is dat {year.workdays} × 8 = {fullTimeHours} uur. Vakantiedagen en ziekte gaan daar nog af; vul die in bij de rekenhulp.</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label={`Werkuren per jaar in ${YEAR}`}>
+    <table>
+      <caption>Werkuren in {YEAR}, vóór vakantie</caption>
+      <thead><tr><th scope="col">Uren per week</th><th scope="col" class="num">Uren per dag</th><th scope="col" class="num">Werkuren per jaar</th></tr></thead>
+      <tbody>
+        {weeklyHours.map((hours) => (<tr><td>{hours} uur</td><td class="num">{number.format(hours / 5)}</td><td class="num strong">{number.format(year.workdays * hours / 5)}</td></tr>))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="per-jaar">Hoeveel werkdagen heeft een jaar?</h2>
+  <p>Een jaar heeft 260 tot 262 weekdagen, afhankelijk van op welke dag het begint en of het een schrikkeljaar is. Hoeveel feestdagen op een werkdag vallen, wisselt per jaar. Zonder Goede Vrijdag en 5 mei als vrije dag:</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Werkdagen per jaar, 2026 tot en met 2028">
+    <table>
+      <caption>Werkdagen per jaar</caption>
+      <thead><tr><th scope="col">Jaar</th><th scope="col" class="num">Weekdagen</th><th scope="col" class="num">Feestdagen op werkdag</th><th scope="col" class="num">Werkdagen</th></tr></thead>
+      <tbody>
+        {otherYears.map((row) => (<tr><td>{row.year}</td><td class="num">{row.weekdays}</td><td class="num">{row.holidays}</td><td class="num strong">{row.workdays}</td></tr>))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="zzp">Werkdagen {YEAR} voor zzp’ers: urencriterium en declarabele uren</h2>
+  <p>Voor het urencriterium besteed je minimaal {number.format(URENCRITERIUM)} uur per kalenderjaar aan je onderneming. Over {year.workdays} werkdagen is dat gemiddeld {perWorkday} uur per dag. Neem je 25 dagen vakantie, dan houd je {plan.available} werkdagen over en is het {perAvailableDay} uur per werkdag. Alle uren voor je onderneming tellen mee, ook administratie, acquisitie en reistijd. Lees meer bij het <a href="/urencriterium/">urencriterium voor zzp’ers</a>.</p>
+  <p class="callout"><Icon name="target" size={20} /><span>Rekenvoorbeeld: {plan.available} werkdagen × 8 uur = <strong>{number.format(plan.workedMinutes / 60)} werkuren</strong>. Is 60% daarvan declarabel, dan factureer je {number.format(plan.billableMinutes / 60)} uur in {YEAR}.</span></p>
+  <p>Met je declarabele uren bereken je wat je per uur moet vragen. Gebruik daarvoor de rekenhulp <a href="/uurtarief-berekenen/">uurtarief berekenen</a>. Houd je je uren het hele jaar bij in <a href="/">Uurwerk, de urenregistratie-app voor iPhone</a>, dan zie je per klant en project hoeveel uur je al hebt gewerkt en kun je je urenoverzicht later gebruiken als onderbouwing.</p>
+</Tool>

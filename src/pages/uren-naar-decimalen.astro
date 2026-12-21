@@ -1,0 +1,125 @@
+---
+import Tool from '../layouts/Tool.astro';
+import DecimalConverter from '../components/DecimalConverter.astro';
+import Icon from '../components/Icon.astro';
+import { breadcrumbSchema, faqSchema, webApplicationSchema, type FaqEntry } from '../lib/schema';
+import { formatDecimalHours, formatHM, minutesToDecimal } from '../lib/work-hours.mjs';
+import { decimalHoursToMinutes } from '../lib/rekentools.mjs';
+
+const path = '/uren-naar-decimalen/';
+const title = 'Uren naar decimalen omrekenen (en terug) | Uurwerk';
+const description = 'Reken uren en minuten om naar decimale uren en decimalen terug naar minuten. Met gratis rekenhulp, omrekentabel van 1 tot 60 minuten en voorbeelden.';
+const datePublished = '2026-12-21';
+const dateModified = '2026-12-21';
+
+const everyMinute = Array.from({ length: 20 }, (_, index) => [index + 1, index + 21, index + 41]);
+const decimalSteps = ['0,05', '0,1', '0,15', '0,2', '0,25', '0,3', '0,4', '0,5', '0,6', '0,7', '0,75', '0,8', '0,9'];
+
+const faq: FaqEntry[] = [
+  { question: 'Hoe reken ik uren om naar decimalen?', answer: 'Deel de minuten door 60 en tel de uitkomst op bij de hele uren. 7 uur en 45 minuten is 7 + 45 ÷ 60 = 7,75 uur. 15 minuten is 0,25 uur, 30 minuten 0,5 uur en 45 minuten 0,75 uur.' },
+  { question: 'Hoe reken ik decimalen om naar minuten?', answer: `Vermenigvuldig het deel achter de komma met 60. 0,3 uur is 0,3 × 60 = 18 minuten, dus 7,3 uur is ${formatHM(decimalHoursToMinutes('7,3'))}. 0,1 uur is 6 minuten.` },
+  { question: 'Hoe reken ik minuten om naar decimalen?', answer: `Deel het aantal minuten door 60. 20 minuten is 20 ÷ 60 = ${minutesToDecimal(20)} uur en 50 minuten is ${minutesToDecimal(50)} uur. Ook meer dan 60 minuten gaat zo: 90 minuten is 1,5 uur.` },
+  { question: 'Is 7,30 uur hetzelfde als half acht?', answer: 'Nee. Achter de komma staan delen van een uur, geen minuten. 7,30 uur is 7 uur en 18 minuten. Zeven en een half uur schrijf je als 7,50 uur.' },
+  { question: 'Waarom gebruik je uren in decimalen?', answer: 'Met decimale uren kun je rekenen: optellen, vermenigvuldigen met een uurtarief of vergelijken met contracturen. 7,75 uur × € 60 is € 465. Met 7:45 kan dat niet zonder eerst om te rekenen.' },
+  { question: 'Hoeveel decimalen gebruik ik?', answer: 'Meestal twee, afgerond op honderdsten. Reken je met een uurtarief, gebruik dan de exacte minuten: 20 minuten tegen € 60 per uur is € 20,00, maar met de afgeronde 0,33 uur kom je op € 19,80.' },
+];
+
+const schemas = [
+  webApplicationSchema({
+    name: 'Uren naar decimalen omrekenen',
+    description,
+    path,
+    datePublished,
+    dateModified,
+    featureList: [
+      'Uren en minuten omrekenen naar decimale uren',
+      'Decimale uren omrekenen naar uren en minuten',
+      'Totaal in minuten',
+      'Omrekentabel minuten naar decimalen',
+    ],
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: '/' },
+    { name: 'Uren naar decimalen', url: path },
+  ]),
+  faqSchema(faq),
+];
+
+const toc = [
+  { href: '#rekenmachine', label: 'Rekenhulp' },
+  { href: '#uren-in-decimalen', label: 'Uren in decimalen' },
+  { href: '#minuten-naar-decimalen', label: 'Minuten naar decimalen' },
+  { href: '#decimalen-naar-minuten', label: 'Decimalen naar minuten' },
+  { href: '#veelgestelde-vragen', label: 'Veelgestelde vragen' },
+];
+
+const related = [
+  { href: '/urenstaat-maken/', label: 'Urenstaat maken' },
+  { href: '/uren-factureren/', label: 'Uren factureren' },
+  { href: '/tijdschrijven/', label: 'Tijdschrijven' },
+  { href: '/urenregistratie-excel/', label: 'Urenregistratie in Excel' },
+];
+
+const facts = [
+  { icon: 'check', text: 'Gratis, zonder account' },
+  { icon: 'refresh-cw', text: 'Beide kanten op omrekenen' },
+  { icon: 'shield-check', text: 'Rekent in je browser' },
+];
+---
+
+<Tool
+  title={title}
+  description={description}
+  schemas={schemas}
+  path={path}
+  crumb="Uren naar decimalen"
+  eyebrow="Gratis omrekenhulp"
+  h1="Uren naar decimalen omrekenen"
+  lead="Deel de minuten door 60 en tel ze op bij de hele uren: 7 uur en 45 minuten is 7 + 45 ÷ 60 = 7,75 uur. Andersom vermenigvuldig je het deel achter de komma met 60: 7,3 uur is 7 uur en 18 minuten."
+  facts={facts}
+  calcLabel="Uren naar decimalen omrekenen"
+  dateModified={dateModified}
+  faq={faq}
+  toc={toc}
+  related={related}
+  ctaTitle="Je uren direct in decimalen"
+  ctaText="Uurwerk voor iPhone registreert je uren met een timer of begin- en eindtijd en rekent ze om voor je urenoverzicht en conceptfactuur. Urenregistratie en conceptfacturen zijn gratis; voor facturen versturen is Pro nodig."
+>
+  <DecimalConverter slot="calc" />
+
+  <h2 id="uren-in-decimalen">Uren in decimalen: zo werkt het</h2>
+  <p>Een uur heeft 60 minuten. Daarom is een kwartier geen 0,15 uur maar 0,25 uur: een kwart van een uur. Om uren en minuten als één getal te schrijven, zet je de minuten om in een deel van een uur.</p>
+  <p class="callout formula"><Icon name="calculator" size={20} /><span><strong>Decimale uren = uren + minuten ÷ 60</strong></span></p>
+  <p>Voorbeeld: 6 uur en 20 minuten is 6 + 20 ÷ 60 = 6 + 0,333… = {formatDecimalHours(6 * 60 + 20)} uur. Decimale uren gebruik je op een urenstaat, loonstrook of factuur, omdat je ermee kunt rekenen. Moet je eerst een begin- en eindtijd met pauze uitrekenen, gebruik dan de <a href="/uren-berekenen/">urencalculator</a>; die geeft het totaal ook in decimalen.</p>
+  <p class="callout"><Icon name="target" size={20} /><span><strong>7,30 uur is geen half acht.</strong> 0,30 uur is 18 minuten, dus 7,30 uur is 7 uur en 18 minuten. Zeven en een half uur schrijf je als 7,50.</span></p>
+
+  <h2 id="minuten-naar-decimalen">Minuten naar decimalen: omrekentabel</h2>
+  <p>Deel de minuten door 60. In de tabel staan alle minuten van 1 tot 60, afgerond op twee decimalen.</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Minuten naar decimale uren, alle minuten">
+    <table class="decimal-table">
+      <caption>Minuten naar decimale uren</caption>
+      <thead><tr><th scope="col">Min</th><th scope="col" class="num">Uur</th><th scope="col">Min</th><th scope="col" class="num">Uur</th><th scope="col">Min</th><th scope="col" class="num">Uur</th></tr></thead>
+      <tbody>
+        {everyMinute.map((minutes) => (
+          <tr>{minutes.map((value) => (<Fragment><td>{value}</td><td class="num strong">{minutesToDecimal(value)}</td></Fragment>))}</tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="decimalen-naar-minuten">Decimalen naar minuten</h2>
+  <p>Vermenigvuldig het deel achter de komma met 60. 0,6 uur is 0,6 × 60 = 36 minuten, dus 2,6 uur is 2 uur en 36 minuten. Komt er geen heel getal uit, rond dan af op hele minuten.</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Decimale uren naar minuten">
+    <table class="decimal-table">
+      <caption>Decimale uren naar minuten</caption>
+      <thead><tr><th scope="col">Decimaal</th><th scope="col" class="num">Minuten</th></tr></thead>
+      <tbody>
+        {decimalSteps.map((value) => (<tr><td>{value} uur</td><td class="num strong">{decimalHoursToMinutes(value)}</td></tr>))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="factuur">Decimale uren op je urenstaat en factuur</h2>
+  <p>Factureer je per uur, dan reken je met decimale uren: 7,75 uur × € 60 is € 465 exclusief btw. Reken met de exacte minuten en rond pas het eindbedrag af op centen; dan scheelt het geen geld als je minuten niet precies op een kwartier uitkomen. Lees meer over <a href="/uren-factureren/">uren factureren</a> of <a href="/uurtarief-berekenen/">bereken je uurtarief</a>.</p>
+  <p>In <a href="/">Uurwerk, de urenregistratie-app voor iPhone</a>, leg je uren vast met een timer of begin- en eindtijd. De app telt je uren per klant en project op en zet open uren om in een conceptfactuur, zodat je zelf niets hoeft om te rekenen.</p>
+</Tool>

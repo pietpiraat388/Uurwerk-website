@@ -1,20 +1,29 @@
 ---
 import Icon from './Icon.astro';
 
+interface Props {
+  /** Tabblad dat zonder link-fragment openstaat; /tijd-optellen/ opent direct op optellen. */
+  start?: 'werk' | 'optellen';
+  /** Plaatsnaam in het conversie-event 'hours_calculator_complete'. */
+  placement?: string;
+}
+
+const { start = 'werk', placement = 'uren-berekenen' } = Astro.props;
+const sumFirst = start === 'optellen';
 const WEEKDAYS = ['Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag'];
 ---
 
-<section class="calc" id="rekenmachine" aria-label="Urencalculator" data-calculator>
+<section class="calc" id="rekenmachine" aria-label="Urencalculator" data-calculator data-start={start} data-placement={placement}>
   <div class="calc-tabs" role="tablist" aria-label="Kies een berekening">
-    <button type="button" role="tab" id="tab-werk" aria-controls="werkuren" aria-selected="true" data-tab="werk">
+    <button type="button" role="tab" id="tab-werk" aria-controls="werkuren" aria-selected={sumFirst ? 'false' : 'true'} tabindex={sumFirst ? '-1' : undefined} data-tab="werk">
       <Icon name="calculator" size={17} /><span>Werkuren<span class="tab-extra"> per dag of week</span></span>
     </button>
-    <button type="button" role="tab" id="tab-optellen" aria-controls="tijd-optellen" aria-selected="false" tabindex="-1" data-tab="optellen">
+    <button type="button" role="tab" id="tab-optellen" aria-controls="tijd-optellen" aria-selected={sumFirst ? 'true' : 'false'} tabindex={sumFirst ? undefined : '-1'} data-tab="optellen">
       <Icon name="plus" size={17} /><span>Tijd optellen<span class="tab-extra"> of aftrekken</span></span>
     </button>
   </div>
 
-  <div class="calc-panel" role="tabpanel" id="werkuren" aria-labelledby="tab-werk" data-panel="werk">
+  <div class="calc-panel" role="tabpanel" id="werkuren" aria-labelledby="tab-werk" data-panel="werk" hidden={sumFirst}>
     <div class="calc-grid">
       <form class="calc-form" data-form="werk" novalidate>
         <div class="row-head day-grid" aria-hidden="true">
@@ -115,7 +124,7 @@ const WEEKDAYS = ['Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag'];
     </div>
   </div>
 
-  <div class="calc-panel" role="tabpanel" id="tijd-optellen" aria-labelledby="tab-optellen" data-panel="optellen" hidden>
+  <div class="calc-panel" role="tabpanel" id="tijd-optellen" aria-labelledby="tab-optellen" data-panel="optellen" hidden={!sumFirst}>
     <div class="calc-grid">
       <form class="calc-form" data-form="optellen" novalidate>
         <div class="row-head sum-grid" aria-hidden="true">
@@ -285,7 +294,7 @@ const WEEKDAYS = ['Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag'];
     const out = (scope: ParentNode, name: string) => q(`[data-out="${name}"]`, scope);
     const option = (name: string) => q<HTMLInputElement>(`[data-option="${name}"]`);
 
-    let mode: Mode = 'werk';
+    let mode: Mode = root.dataset.start === 'optellen' ? 'optellen' : 'werk';
     let rowCounter = 100;
     let lastWerk: WerkResult | null = null;
     let lastSum: { total: number; lines: { sign: number; minutes: number }[] } | null = null;
@@ -533,7 +542,7 @@ const WEEKDAYS = ['Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag'];
     function track() {
       if (tracked) return;
       tracked = true;
-      document.dispatchEvent(new CustomEvent('uurwerk:conversion', { detail: { name: 'hours_calculator_complete', page: location.pathname, placement: 'uren-berekenen' } }));
+      document.dispatchEvent(new CustomEvent('uurwerk:conversion', { detail: { name: 'hours_calculator_complete', page: location.pathname, placement: root.dataset.placement } }));
     }
 
     function scheduleAnnounce() {

@@ -1,0 +1,134 @@
+---
+import Tool from '../layouts/Tool.astro';
+import WorkHoursCalculator from '../components/WorkHoursCalculator.astro';
+import Icon from '../components/Icon.astro';
+import { breadcrumbSchema, faqSchema, webApplicationSchema, type FaqEntry } from '../lib/schema';
+import { formatDecimalHours, formatHM, formatMinutesCount, sumDurations } from '../lib/work-hours.mjs';
+
+const path = '/tijd-optellen/';
+const title = 'Tijd optellen: uren en minuten bij elkaar optellen | Uurwerk';
+const description = 'Tel uren en minuten bij elkaar op of trek tijd af. Gratis rekenhulp met het totaal in uren:minuten, decimale uren en minuten, plus uitleg en voorbeelden.';
+const datePublished = '2026-12-21';
+const dateModified = '2026-12-21';
+
+const hm = (hours: number, minutes: number) => hours * 60 + minutes;
+const week = [
+  { day: 'Maandag', minutes: hm(7, 45) },
+  { day: 'Dinsdag', minutes: hm(8, 30) },
+  { day: 'Woensdag', minutes: hm(6, 50) },
+  { day: 'Donderdag', minutes: hm(8, 15) },
+  { day: 'Vrijdag', minutes: hm(5, 25) },
+];
+const weekTotal = sumDurations(week.map((row) => ({ sign: 1, minutes: row.minutes })));
+const weekHours = week.reduce((sum, row) => sum + Math.floor(row.minutes / 60), 0);
+const weekMinutes = week.reduce((sum, row) => sum + (row.minutes % 60), 0);
+const example = sumDurations([{ sign: 1, minutes: hm(2, 45) }, { sign: 1, minutes: hm(1, 30) }]);
+const subtract = sumDurations([{ sign: 1, minutes: hm(8, 0) }, { sign: -1, minutes: hm(1, 45) }]);
+
+const faq: FaqEntry[] = [
+  { question: 'Hoe tel ik uren en minuten bij elkaar op?', answer: `Tel de uren en de minuten apart op. Kom je op 60 minuten of meer, zet dan elke 60 minuten om in een uur. 2:45 + 1:30 is 3 uur en 75 minuten, dus ${formatHM(example)} uur.` },
+  { question: 'Hoe tel ik tijd op in decimalen?', answer: `Zet elke tijd eerst om naar decimale uren door de minuten te delen door 60, en tel dan gewoon op. 2:45 is 2,75 uur en 1:30 is 1,5 uur; samen ${formatDecimalHours(example)} uur. Meer omrekenen doe je met <a href="/uren-naar-decimalen/">uren naar decimalen</a>.` },
+  { question: 'Hoe trek ik tijd van elkaar af?', answer: `Leen een uur als de minuten niet genoeg zijn. 8:00 − 1:45 wordt 7:60 − 1:45, en dat is ${formatHM(subtract)}. In de rekenhulp zet je een regel op min om tijd af te trekken.` },
+  { question: 'Hoe tel ik uren op in Excel?', answer: 'Gebruik =SOM(B2:B6) en geef de totaalcel de aangepaste celnotatie [u]:mm. Zonder de vierkante haken springt Excel na 24 uur terug naar 0, zodat een week van 36 uur als 12:00 verschijnt.' },
+  { question: 'Wat als het totaal meer dan 24 uur is?', answer: 'Dan blijft het gewoon doortellen in uren, zoals 36:10. De rekenhulp toont daarnaast het aantal dagen, uren en minuten, en het totaal in minuten.' },
+  { question: 'Worden mijn ingevulde tijden opgeslagen?', answer: 'Nee. De rekenhulp rekent in je browser en verstuurt je invoer niet. Gebruik je Link delen, dan staan je tijden in de link zelf; iedereen met die link ziet ze.' },
+];
+
+const schemas = [
+  webApplicationSchema({
+    name: 'Tijd optellen: uren en minuten optellen',
+    description,
+    path,
+    datePublished,
+    dateModified,
+    featureList: [
+      'Uren en minuten bij elkaar optellen',
+      'Tijd aftrekken',
+      'Decimale uren invoeren, zoals 7,75',
+      'Totaal in uren:minuten, decimale uren, minuten en dagen',
+      'Resultaat kopiëren of delen via een link',
+    ],
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: '/' },
+    { name: 'Tijd optellen', url: path },
+  ]),
+  faqSchema(faq),
+];
+
+const toc = [
+  { href: '#tijd-optellen', label: 'Rekenhulp tijd optellen' },
+  { href: '#zo-tel-je-op', label: 'Zo tel je tijd bij elkaar op' },
+  { href: '#decimalen', label: 'Uren optellen in decimalen' },
+  { href: '#aftrekken', label: 'Tijd aftrekken' },
+  { href: '#excel', label: 'Uren optellen in Excel' },
+  { href: '#veelgestelde-vragen', label: 'Veelgestelde vragen' },
+];
+
+const related = [
+  { href: '/urenstaat-maken/', label: 'Urenstaat maken' },
+  { href: '/uren-bijhouden/', label: 'Uren bijhouden' },
+  { href: '/urenregistratie-excel/', label: 'Urenregistratie in Excel' },
+  { href: '/uren-factureren/', label: 'Uren factureren' },
+];
+
+const facts = [
+  { icon: 'check', text: 'Gratis, zonder account' },
+  { icon: 'plus', text: 'Optellen en aftrekken, zoveel regels als je wilt' },
+  { icon: 'shield-check', text: 'Rekent in je browser' },
+];
+---
+
+<Tool
+  title={title}
+  description={description}
+  schemas={schemas}
+  path={path}
+  crumb="Tijd optellen"
+  eyebrow="Gratis rekenhulp"
+  h1="Uren en tijd optellen"
+  lead={`Tel de uren en de minuten apart op en zet elke 60 minuten om in een uur: 2:45 + 1:30 is 3 uur en 75 minuten, dus ${formatHM(example)} uur of ${formatDecimalHours(example)} in decimalen. Met de rekenhulp hieronder tel je zoveel tijden op als je wilt, of trek je tijd af.`}
+  facts={facts}
+  calcLabel="Tijd optellen"
+  dateModified={dateModified}
+  faq={faq}
+  toc={toc}
+  related={related}
+  ctaTitle="Laat je uren automatisch optellen"
+  ctaText="Met Uurwerk voor iPhone registreer je uren met een timer of begin- en eindtijd. De app telt ze per dag, klant en project voor je op. Urenregistratie en conceptfacturen zijn gratis; voor facturen versturen is Pro nodig."
+>
+  <WorkHoursCalculator slot="calc" start="optellen" placement="tijd-optellen" />
+
+  <h2 id="zo-tel-je-op">Zo tel je tijd bij elkaar op</h2>
+  <p>Tijd tel je niet op zoals gewone getallen, omdat een uur 60 minuten heeft en geen 100. Zo tel je uren en minuten bij elkaar op:</p>
+  <ol>
+    <li>Tel alle hele uren bij elkaar op.</li>
+    <li>Tel alle minuten bij elkaar op.</li>
+    <li>Deel de minuten door 60. Het hele getal tel je bij de uren op, de rest blijven minuten.</li>
+  </ol>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Rekenvoorbeeld: een werkweek optellen">
+    <table>
+      <caption>Rekenvoorbeeld: een werkweek optellen</caption>
+      <thead><tr><th scope="col">Dag</th><th scope="col" class="num">Gewerkt</th><th scope="col" class="num">Decimaal</th></tr></thead>
+      <tbody>
+        {week.map((row) => (<tr><td>{row.day}</td><td class="num">{formatHM(row.minutes)}</td><td class="num">{formatDecimalHours(row.minutes)}</td></tr>))}
+        <tr class="total-row"><th scope="row">Totaal</th><td class="num">{formatHM(weekTotal)}</td><td class="num">{formatDecimalHours(weekTotal)}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>De uren zijn samen {weekHours} uur en de minuten samen {weekMinutes} minuten. {weekMinutes} minuten is {Math.floor(weekMinutes / 60)} uur en {weekMinutes % 60} minuten, dus het weektotaal is {formatHM(weekTotal)} uur.</p>
+
+  <h2 id="decimalen">Uren optellen in decimalen</h2>
+  <p>Staan je uren al als decimaal getal op je urenstaat, zoals 7,75, dan tel je ze gewoon op als getallen. Uren en minuten en decimalen door elkaar optellen gaat mis: 7:45 is 7,75 uur en geen 7,45. Zet daarom eerst alles om naar dezelfde notatie. Deel minuten door 60 om ze in decimalen te zetten; de tabel en een omrekenhulp staan op <a href="/uren-naar-decimalen/">uren naar decimalen</a>.</p>
+  <p class="callout"><Icon name="target" size={20} /><span>In de rekenhulp kun je bij Uren ook een decimaal getal invullen, zoals <strong>7,75</strong>. Het totaal staat dan in uren:minuten én in decimalen.</span></p>
+
+  <h2 id="aftrekken">Tijd aftrekken</h2>
+  <p>Bij aftrekken leen je een uur als je te weinig minuten hebt. 8:00 − 1:45 schrijf je als 7:60 − 1:45. Dat is 6 uur en 15 minuten, dus {formatHM(subtract)}. In de rekenhulp zet je de regel op <strong>−</strong>. Een negatieve uitkomst krijgt een minteken, bijvoorbeeld als je minder hebt gewerkt dan je contracturen.</p>
+  <p>Wil je weten hoe lang je hebt gewerkt tussen een begin- en eindtijd, met pauze? Gebruik dan de <a href="/uren-berekenen/">urencalculator voor gewerkte uren</a>; die herkent ook nachtdiensten.</p>
+
+  <h2 id="excel">Uren optellen in Excel</h2>
+  <p>In Excel tel je tijden op met <code>=SOM(B2:B6)</code>. Geef de totaalcel de aangepaste celnotatie <code>[u]:mm</code>. Door de vierkante haken telt Excel boven de 24 uur door; zonder haken toont een totaal van 36 uur als 12:00. Wil je een decimaal getal, vermenigvuldig het totaal dan met 24 en geef de cel een getalnotatie. Meer formules staan in <a href="/urenregistratie-excel/">urenregistratie in Excel</a>.</p>
+
+  <h2 id="uurwerk">Uren laten optellen in plaats van zelf rekenen</h2>
+  <p>Tel je elke week je uren op voor een urenstaat of factuur? In <a href="/">Uurwerk, de urenregistratie-app voor iPhone</a>, start je een timer of vul je begin, einde en pauze in. De app telt je uren per dag, klant en project op en zet open uren om in een conceptfactuur. Het totaal van alle minuten ({formatMinutesCount(weekTotal)} in het voorbeeld) hoef je dan nergens meer zelf uit te rekenen.</p>
+</Tool>

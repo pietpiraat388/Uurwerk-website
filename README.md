@@ -20,7 +20,7 @@ App Store: <https://apps.apple.com/app/id6781654951>.
 | `npm run astro -- dev status` | Status van de achtergrondserver |
 | `npm run astro -- dev logs` | Logs van de achtergrondserver |
 | `npm run astro -- dev stop` | Achtergrondserver stoppen |
-| `npm test` | Rekenregels van de urencalculator en de urencriteriumcalculator, sitemap-lastmod, llms-full.txt en de bronnen en het ItemList-schema van de app-vergelijking controleren |
+| `npm test` | Rekenregels van de urencalculator, urencriteriumcalculator en rekentools (decimalen, uurtarief, werkdagen en feestdagen), sitemap-lastmod, llms-full.txt en de bronnen en het ItemList-schema van de app-vergelijking controleren |
 | `npm run build` | Productie-build naar `./dist/` |
 | `npm run preview` | Build lokaal bekijken |
 
@@ -29,11 +29,12 @@ App Store: <https://apps.apple.com/app/id6781654951>.
 ```text
 src/
   assets/            App-icoon en App Store-screenshots (bron, hoge resolutie)
-  components/        Navigatie, CTA's, FAQ, prijstabel, factuurstappen, rekenhulp
-  layouts/           Base.astro (SEO/head), Guide.astro (gidspagina's)
-  lib/site.ts        Sitegegevens, navigatie en gidsenlijst
+  components/        Navigatie, CTA's, FAQ, prijstabel, factuurstappen, rekenhulpen
+  layouts/           Base.astro (SEO/head), Guide.astro (gidspagina's), Tool.astro (rekentoolpagina's)
+  lib/site.ts        Sitegegevens, navigatie, gidsenlijst en rekentools
+  lib/*.mjs          Rekenregels: work-hours (urencalculator), hours (urencriterium), rekentools (decimalen, uurtarief, werkdagen)
   lib/schema.ts      JSON-LD helpers (SoftwareApplication, Article, FAQPage, BreadcrumbList)
-  pages/             index + 16 gidsen + urencriterium-alias + over/contact/privacy + 404 + llms.txt
+  pages/             index + 16 gidsen + 5 rekentools + over/contact/privacy/voorwaarden + 404 + llms.txt
   styles/global.css  Design tokens en basisstijlen
 public/              favicons, og-default.png, robots.txt en downloads
 scripts/             Downloads genereren, rekenregels testen, sitemap-lastmod en llms-full.txt (seo-build.mjs)

@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import appIcon from '../assets/app-icon.png';
-import { GUIDES, NAV_LINKS, SITE, guideUrl } from '../lib/site';
+import { CALCULATORS, GUIDES, NAV_LINKS, SITE, guideUrl } from '../lib/site';
 
 interface Props {
   /** Op gidsen en tools neemt de sticky download-balk de downloadknop over op mobiel. */
@@ -14,10 +14,12 @@ const { stickyBar = false, overlay = false } = Astro.props;
 const path = Astro.url.pathname;
 const guidePaths = GUIDES.map((guide) => guideUrl(guide.slug));
 
-// Welk menu-item hoort bij deze pagina? Exacte pagina's eerst, anders valt een gids onder "Gidsen".
+// Welk menu-item hoort bij deze pagina? Exacte pagina's eerst; een gids valt onder "Gidsen"
+// en een rekentool onder "Uren berekenen".
+const toolPaths: string[] = CALCULATORS.map((tool) => tool.href);
 const activeHref =
   NAV_LINKS.find((link) => link.href === path)?.href ??
-  (guidePaths.includes(path) ? '/#gidsen' : undefined);
+  (guidePaths.includes(path) ? '/#gidsen' : toolPaths.includes(path) ? '/uren-berekenen/' : undefined);
 ---
 
 <header class:list={['site-header', { 'has-sticky-bar': stickyBar, 'header-overlay': overlay }]} data-placement="header">

@@ -1,0 +1,126 @@
+---
+import '../styles/tool-calc.css';
+import { formatEuro } from '../lib/work-hours.mjs';
+import { URENCRITERIUM, hourlyRate } from '../lib/rekentools.mjs';
+
+// Startwaarden: het rekenvoorbeeld uit het directe antwoord bovenaan de pagina.
+const RATE_DEFAULTS = { income: 60000, costs: 10000, weeks: 46, hoursPerWeek: 40, billablePercent: 60 };
+const start = hourlyRate({
+  incomeCents: RATE_DEFAULTS.income * 100,
+  costsCents: RATE_DEFAULTS.costs * 100,
+  weeks: RATE_DEFAULTS.weeks,
+  hoursPerWeek: RATE_DEFAULTS.hoursPerWeek,
+  billablePercent: RATE_DEFAULTS.billablePercent,
+});
+const hoursFormat = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1 });
+const VAT_PERCENT = 21;
+---
+
+<section class="tc" id="rekenmachine" aria-label="Uurtarief berekenen" data-calculator data-rate-calculator data-urencriterium={URENCRITERIUM}>
+  <div class="tc-grid">
+    <form novalidate data-form="rate">
+      <h2 class="tc-title">Uurtarief berekenen</h2>
+      <p class="tc-intro">Bedragen per jaar, exclusief btw. Het inkomen is je winst vóór inkomstenbelasting.</p>
+      <div class="tc-fields">
+        <div class="tc-field">
+          <label for="rate-income">Gewenst inkomen per jaar</label>
+          <div class="tc-affix tc-affix-prefix"><span class="tc-affix-text">€</span><input id="rate-income" data-field="income" type="text" inputmode="decimal" value="60.000" maxlength="12" autocomplete="off" aria-describedby="rate-msg" /></div>
+        </div>
+        <div class="tc-field">
+          <label for="rate-costs">Zakelijke kosten per jaar</label>
+          <div class="tc-affix tc-affix-prefix"><span class="tc-affix-text">€</span><input id="rate-costs" data-field="costs" type="text" inputmode="decimal" value="10.000" maxlength="12" autocomplete="off" aria-describedby="rate-msg" /></div>
+          <span class="tc-help">Zoals software, verzekeringen, AOV en pensioen</span>
+        </div>
+        <div class="tc-field">
+          <label for="rate-weeks">Werkweken per jaar</label>
+          <input id="rate-weeks" data-field="weeks" type="text" inputmode="decimal" value={String(RATE_DEFAULTS.weeks)} maxlength="4" autocomplete="off" aria-describedby="rate-msg" />
+          <span class="tc-help">52 min vakantie, feestdagen en ziekte</span>
+        </div>
+        <div class="tc-field">
+          <label for="rate-hours">Uren per week</label>
+          <input id="rate-hours" data-field="hours" type="text" inputmode="decimal" value={String(RATE_DEFAULTS.hoursPerWeek)} maxlength="5" autocomplete="off" aria-describedby="rate-msg" />
+          <span class="tc-help">Alle uren voor je onderneming</span>
+        </div>
+        <div class="tc-field">
+          <label for="rate-billable">Declarabel deel</label>
+          <div class="tc-affix"><input id="rate-billable" data-field="billable" type="text" inputmode="decimal" value={String(RATE_DEFAULTS.billablePercent)} maxlength="5" autocomplete="off" aria-describedby="rate-msg" /><span class="tc-affix-text">%</span></div>
+          <span class="tc-help">Uren die je aan klanten factureert</span>
+        </div>
+      </div>
+      <p class="tc-msg" id="rate-msg" data-out="msg" role="alert"></p>
+    </form>
+
+    <div class="tc-result" aria-live="polite">
+      <p class="tc-result-label">Minimaal uurtarief</p>
+      <p class="tc-result-total"><span data-out="rate">{formatEuro(start.rateCents)}</span><span class="tc-result-unit">excl. btw</span></p>
+      <p class="tc-result-sub">Met {VAT_PERCENT}% btw: <strong data-out="rate-vat">{formatEuro(Math.round((start.rateCents * (100 + VAT_PERCENT)) / 100))}</strong></p>
+      <dl class="tc-result-list">
+        <div><dt>Gewerkte uren per jaar</dt><dd data-out="worked">{hoursFormat.format(start.workedHours)}</dd></div>
+        <div><dt>Declarabele uren per jaar</dt><dd data-out="billable">{hoursFormat.format(start.billableHours)}</dd></div>
+        <div><dt>Benodigde omzet</dt><dd data-out="target">{formatEuro(start.targetCents)}</dd></div>
+      </dl>
+      <p class="tc-verdict" data-out="verdict">Met {hoursFormat.format(start.workedHours)} gewerkte uren per jaar kom je boven de {hoursFormat.format(URENCRITERIUM)} uur van het urencriterium.</p>
+    </div>
+  </div>
+  <noscript><p class="tc-noscript">Zet JavaScript aan om zelf te rekenen. Zonder rekenhulp: tel inkomen en kosten op en deel door je declarabele uren per jaar.</p></noscript>
+</section>
+
+<script>
+  import { formatEuro, parseMoneyToCents, parseNumber } from '../lib/work-hours.mjs';
+  import { hourlyRate } from '../lib/rekentools.mjs';
+
+  const root = document.querySelector<HTMLElement>('[data-rate-calculator]');
+  if (root) {
+    const form = root.querySelector<HTMLFormElement>('[data-form="rate"]')!;
+    const field = (name: string) => form.querySelector<HTMLInputElement>(`[data-field="${name}"]`)!;
+    const out = (name: string) => root.querySelector<HTMLElement>(`[data-out="${name}"]`)!;
+    const hoursFormat = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1 });
+    const criterion = Number(root.dataset.urencriterium);
+    let tracked = false;
+
+    function fail(inputs: HTMLInputElement[], message: string) {
+      inputs.forEach((input) => input.setAttribute('aria-invalid', 'true'));
+      out('msg').textContent = message;
+      ['rate', 'rate-vat', 'worked', 'billable', 'target'].forEach((name) => { out(name).textContent = '–'; });
+      out('verdict').textContent = '';
+      return false;
+    }
+
+    function update() {
+      const inputs = ['income', 'costs', 'weeks', 'hours', 'billable'].map(field);
+      inputs.forEach((input) => input.removeAttribute('aria-invalid'));
+      out('msg').textContent = '';
+      const [income, costs, weeks, hours, billable] = inputs;
+      const incomeCents = parseMoneyToCents(income.value);
+      const costsCents = parseMoneyToCents(costs.value) ?? 0;
+      const weeksValue = parseNumber(weeks.value);
+      const hoursValue = parseNumber(hours.value);
+      const percent = parseNumber(billable.value);
+      if (incomeCents === null || Number.isNaN(incomeCents)) return fail([income], 'Vul je gewenste inkomen per jaar in, zoals 60.000.');
+      if (Number.isNaN(costsCents)) return fail([costs], 'Vul je kosten in als bedrag, of laat het veld leeg.');
+      if (weeksValue === null || Number.isNaN(weeksValue) || weeksValue <= 0 || weeksValue > 52) return fail([weeks], 'Vul 1 tot en met 52 werkweken in.');
+      if (hoursValue === null || Number.isNaN(hoursValue) || hoursValue <= 0 || hoursValue > 100) return fail([hours], 'Vul je uren per week in, meer dan 0 en hooguit 100.');
+      if (percent === null || Number.isNaN(percent) || percent <= 0 || percent > 100) return fail([billable], 'Vul een percentage boven 0 en hooguit 100 in.');
+      const result = hourlyRate({ incomeCents, costsCents, weeks: weeksValue, hoursPerWeek: hoursValue, billablePercent: percent });
+      out('rate').textContent = formatEuro(result.rateCents);
+      out('rate-vat').textContent = formatEuro(Math.round((result.rateCents * 121) / 100));
+      out('worked').textContent = hoursFormat.format(result.workedHours);
+      out('billable').textContent = hoursFormat.format(result.billableHours);
+      out('target').textContent = formatEuro(result.targetCents);
+      out('verdict').textContent = result.meetsUrencriterium
+        ? `Met ${hoursFormat.format(result.workedHours)} gewerkte uren per jaar kom je boven de ${hoursFormat.format(criterion)} uur van het urencriterium.`
+        : `Met ${hoursFormat.format(result.workedHours)} gewerkte uren per jaar kom je onder de ${hoursFormat.format(criterion)} uur van het urencriterium. Ook administratie, acquisitie en reistijd tellen mee: reken die in je uren per week.`;
+      return true;
+    }
+
+    form.addEventListener('input', () => {
+      if (update() && !tracked) {
+        tracked = true;
+        document.dispatchEvent(new CustomEvent('uurwerk:conversion', { detail: { name: 'hours_calculator_complete', page: location.pathname, placement: 'uurtarief-berekenen' } }));
+      }
+    });
+    form.addEventListener('submit', (event) => event.preventDefault());
+    update();
+    root.dataset.ready = 'true';
+  }
+</script>
