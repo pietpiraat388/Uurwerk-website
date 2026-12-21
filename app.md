@@ -1,6 +1,6 @@
 # Uurwerk - Uren Registratie (App Store-analyse)
 
-Bron: App Store-vermelding, opnieuw gecontroleerd op 19 september 2026 via de [iTunes Lookup API](https://itunes.apple.com/lookup?id=6781654951&country=nl), de [Nederlandse App Store-pagina](https://apps.apple.com/nl/app/uurwerk-uren-registratie/id6781654951) en de gelinkte ontwikkelaarswebsite.
+Bron: App Store-vermelding, opnieuw gecontroleerd op 21 december 2026 (versie 1.1.0) via de [iTunes Lookup API](https://itunes.apple.com/lookup?id=6781654951&country=nl), de [Nederlandse App Store-pagina](https://apps.apple.com/nl/app/uurwerk-uren-registratie/id6781654951) en de gelinkte ontwikkelaarswebsite.
 
 ## Kerngegevens
 
@@ -16,10 +16,11 @@ Bron: App Store-vermelding, opnieuw gecontroleerd op 19 september 2026 via de [i
 | Privacybeleid vanuit App Store | https://www.vejoapps.com/privacy |
 | Categorie | Zakelijk, Ontwikkelaarstools |
 | Prijs | Gratis (met Uurwerk Pro als upgrade) |
-| Versie | 1.0.0 |
-| Releasedatum | 19 juni 2026 |
+| Versie | 1.1.0 (13 november 2026) |
+| Releasedatum | 19 juni 2026 (eerste versie) |
+| Apparaten | iPhone en iPad |
 | Minimum iOS | 18.6 |
-| Grootte | ca. 17 MB |
+| Grootte | ca. 20 MB |
 | Leeftijd | 12+ |
 | App Store-link | https://apps.apple.com/app/id6781654951 |
 | NL-link | https://apps.apple.com/nl/app/uurwerk-uren-registratie/id6781654951 |
@@ -41,6 +42,15 @@ Uurwerk helpt je precies bij te houden wat je hebt gedaan, voor wie, tegen welk 
 - Facturen exporteren als PDF
 - Verzonden en betaalde facturen terugvinden
 - Administratie overzichtelijk houden
+
+### Nieuw in versie 1.1 (release notes en beschrijving, 13 november 2026)
+
+- Uurwerk op iPad, met een zijbalk (liggend) en een zwevende tabbalk (staand)
+- Uren synchroniseren tussen iPhone en iPad via iCloud
+- Declarabele uren: per urenregel of project markeren wat je kunt factureren, met het declarabele aandeel per week
+- Digitaal urenbriefje: de klant tekent op iPhone of iPad; het getekende briefje wordt bewaard als PDF
+- Timer ook op het toegangsscherm, in de Dynamic Island, als widget, in het bedieningspaneel en via Siri
+- Slimme herinneringen voor vergeten uren, een doorlopende timer en het afsluiten van je week
 
 ## Prijsmodel (feitelijk, uit de beschrijving)
 
@@ -80,8 +90,8 @@ Freelancers, zzp'ers, consultants, makers en dienstverleners die geen zware boek
 ## Niet ondersteund / niet claimen
 
 - Geen kilometerregistratie (keyword "uren en km registratie app" dus niet gebruiken).
-- Geen Android-versie bekend; alleen iOS (iPhone; minimaal iOS 18.6).
-- Door de maker bevestigd op 19 september 2026: geen medewerkersaccounts en geen uren goedkeuren. Agenda-koppeling en export naar boekhoudpakketten zijn niet geclaimd.
+- Geen Android-versie en geen webversie in de browser; alleen iPhone en iPad (minimaal iOS 18.6).
+- Door de maker bevestigd op 19 september 2026: geen medewerkersaccounts en geen uren goedkeuren. Het getekende urenbriefje (1.1) is een handtekening van de klant, geen goedkeuringsstap voor medewerkers. Agenda-koppeling en export naar boekhoudpakketten zijn niet geclaimd.
 - Geen reviews of gebruikersaantallen beschikbaar (0 beoordelingen bij ophalen); nergens sociale bewijzen verzinnen.
 - Offline werking, accountvereisten, back-ups en een gegarandeerde bewaartermijn zijn niet vastgesteld. Claim deze niet op basis van alleen de screenshots.
 - PDF-export is zichtbaar, maar de precieze toegang zonder Pro is niet geverifieerd. Beloof geen gratis alternatief om de betaalde verstuurfunctie te omzeilen.

@@ -7,7 +7,7 @@ export function GET() {
     name: SITE.name,
     description: SITE.description,
     url: `${SITE.url}/`,
-    platform: 'iPhone',
+    platform: 'iPhone en iPad',
     capabilities: PRODUCT_FEATURES.map((feature) => feature.label),
     free_features: PRODUCT_FEATURES.filter((feature) => feature.free).map((feature) => feature.label),
     pro_features: PRODUCT_FEATURES.filter((feature) => !feature.free).map((feature) => feature.label),

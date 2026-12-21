@@ -12,7 +12,7 @@ export const SITE = {
   appleEulaUrl: 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/',
   legalUpdated: '12 november 2026',
   minimumIOS: '18.6',
-  factsChecked: '2026-09-19',
+  factsChecked: '2026-12-21',
   locale: 'nl_NL',
   description:
     "Uurwerk is een eenvoudige urenregistratie app voor zzp'ers, freelancers en kleine ondernemers. Registreer uren met timer of handmatig, beheer klanten en projecten en maak facturen van je uren.",

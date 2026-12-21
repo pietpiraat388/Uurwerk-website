@@ -9,7 +9,7 @@ export function GET() {
     description: SITE.description,
     url: `${SITE.url}/`,
     language: 'nl',
-    platform: 'iPhone',
+    platform: 'iPhone en iPad',
     minimum_ios: SITE.minimumIOS,
     developer: SITE.developer,
     app_store_url: SITE.appStoreUrl,
