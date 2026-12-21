@@ -92,6 +92,7 @@ export const COMPARED_APPS = [
       'Facturen van uren en onkosten als PDF vanaf Standard ($ 6,99 bij maandbetaling).',
     ],
     watch: [
+      'Basic ($ 3,99 per gebruiker per maand bij jaarbetaling) is goedkoper dan Standard, maar heeft geen facturen.',
       'De website en de app zijn er niet in het Nederlands.',
       'Prijzen staan op de prijspagina in dollars per gebruiker; de pagina past de valuta aan je regio aan.',
     ],

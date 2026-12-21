@@ -28,7 +28,7 @@ const faq: FaqEntry[] = [
   },
   {
     question: 'Wat kost een urenregistratie app?',
-    answer: `De goedkoopste betaalde optie met uren per app, gecontroleerd op ${CHECKED_LABEL}: ${COMPARED_APPS.filter((app) => app.id !== 'uurwerk').map((app) => `${app.name}: ${app.price}`).join('; ')}. ${PRO_PRICE_ANSWER}`,
+    answer: `Een betaalde optie met uren per app, gecontroleerd op ${CHECKED_LABEL}; goedkopere en duurdere pakketten staan bij elke app en op de prijspagina van de maker. ${COMPARED_APPS.filter((app) => app.id !== 'uurwerk').map((app) => `${app.name}: ${app.price}`).join('; ')}. ${PRO_PRICE_ANSWER}`,
   },
   {
     question: 'Waarom staat Uurwerk bovenaan deze vergelijking?',
@@ -56,7 +56,7 @@ const faq: FaqEntry[] = [
   schemas={[comparisonItemListSchema(pageUrl)]}
 >
   <h2 id="vergelijkingstabel">De {count} apps in één tabel</h2>
-  <p>Per app staat op welke apparaten hij werkt, of hij geschikt is voor teams, wat gratis is, wat de goedkoopste betaalde optie met uren kost, en of facturen en Nederlands erin zitten.</p>
+  <p>Per app staat op welke apparaten hij werkt, of hij geschikt is voor teams, wat gratis is, wat een betaalde optie met uren kost, en of facturen en Nederlands erin zitten. Andere pakketten en hun grenzen staan bij elke app.</p>
   <p class="comparison-hint app-table-hint">Schuif de tabel opzij om alle kolommen te bekijken.</p>
   <div class="table-scroll comparison-table app-table" tabindex="0" role="region" aria-label={`${count} urenregistratie-apps vergeleken`}>
     <table>
