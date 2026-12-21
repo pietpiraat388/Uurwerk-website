@@ -30,6 +30,8 @@ interface Props {
   dateModified?: string;
   ctaTitle?: string;
   ctaText?: string;
+  /** Extra JSON-LD for this page, after Article, BreadcrumbList and FAQPage */
+  schemas?: object[];
 }
 
 const {
@@ -43,6 +45,7 @@ const {
   dateModified = '2026-07-12',
   ctaTitle,
   ctaText,
+  schemas: extraSchemas = [],
 } = Astro.props;
 
 const path = guideUrl(slug);
@@ -55,6 +58,7 @@ const schemas = [
     { name: h1, url: path },
   ]),
   ...(faq.length > 0 ? [faqSchema(faq)] : []),
+  ...extraSchemas,
 ];
 
 const related = (RELATED_GUIDES[slug] ?? []).flatMap((relatedSlug) => {

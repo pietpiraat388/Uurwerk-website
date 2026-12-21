@@ -20,7 +20,7 @@ App Store: <https://apps.apple.com/app/id6781654951>.
 | `npm run astro -- dev status` | Status van de achtergrondserver |
 | `npm run astro -- dev logs` | Logs van de achtergrondserver |
 | `npm run astro -- dev stop` | Achtergrondserver stoppen |
-| `npm test` | Rekenregels van de urencalculator en de urencriteriumcalculator, sitemap-lastmod en llms-full.txt controleren |
+| `npm test` | Rekenregels van de urencalculator en de urencriteriumcalculator, sitemap-lastmod, llms-full.txt en de bronnen en het ItemList-schema van de app-vergelijking controleren |
 | `npm run build` | Productie-build naar `./dist/` |
 | `npm run preview` | Build lokaal bekijken |
 
@@ -44,6 +44,7 @@ app.md               App Store-analyse (bron voor alle feitelijke claims)
 ## Inhoud en claims
 
 - Alle feitelijke uitspraken over de app komen uit `app.md` (App Store-vermelding).
+- De app-vergelijking op `/urenregistratie-app/` staat in `src/lib/app-comparison.mjs`. Elk feit over een andere app komt van de officiële website of App Store-pagina van die app, met controledatum; geen cijfers, sterren of ranglijst.
 - Geen verzonnen reviews, aantallen, prijzen of functies.
 - Belastinginformatie is uitleg, geen advies, en verwijst naar Belastingdienst/KVK.
 - Kilometerregistratie wordt bewust niet genoemd (app ondersteunt dit niet).

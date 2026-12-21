@@ -1,61 +1,132 @@
 ---
 import Guide from '../layouts/Guide.astro';
-import { PRO_PRICE_ANSWER } from '../lib/site';
+import { PRO_PRICE_ANSWER, SITE } from '../lib/site';
 import type { FaqEntry } from '../lib/schema';
 import InvoiceSteps from '../components/InvoiceSteps.astro';
 import ProductIdentity from '../components/ProductIdentity.astro';
+import { COMPARED_APPS, CHECKED, CHECKED_LABEL, comparisonItemListSchema } from '../lib/app-comparison.mjs';
+
+const pageUrl = `${SITE.url}/urenregistratie-app/`;
+const count = COMPARED_APPS.length;
 
 const faq: FaqEntry[] = [
-  { question: 'Wat is de beste urenregistratie app voor zzp&rsquo;ers?', answer: 'De beste urenregistratie app is de app die werkt op je eigen telefoon, waarin je in een paar tikken uren vastlegt en die past bij hoe je factureert. Voor een zzp&rsquo;er met een iPhone die per uur factureert past Uurwerk. Voor Android, gezamenlijke personeelsregistratie of een volledige boekhouding heb je een andere oplossing nodig.' },
-  { question: 'Wat is de beste gratis urenregistratie app?', answer: 'Kijk of de gratis versie de dagelijkse kern bevat: uren invoeren, klanten en overzichten, zonder tijdslimiet. In Uurwerk zijn urenregistratie, klanten, projecten en conceptfacturen gratis. Lees de vergelijking bij <a href="/urenregistratie-app-gratis/">gratis urenregistratie app</a>.' },
-  { question: 'Kun je urenregistratie via een app laten doen?', answer: 'Een app neemt het rekenwerk over: de timer meet de tijd, totalen en bedragen worden berekend en uren staan bij de juiste klant. Starten, stoppen en omschrijven doe je zelf. Uurwerk registreert geen uren automatisch op de achtergrond.' },
-  { question: 'Werkt Uurwerk op Android of in de browser?', answer: 'Uurwerk wordt aangeboden als iPhone-app. Deze website biedt uitleg en hulpmiddelen, geen browseromgeving om je app-uren te beheren. Een Android-versie wordt hier niet aangeboden.' },
-  { question: 'Hoe kies je een tool die uren direct omzet in facturen?', answer: 'Controleer of uren aan een klant en tarief gekoppeld zijn, je openstaande uren kunt selecteren en de factuur vóór verzending kunt controleren. Kijk ook naar btw, PDF-uitvoer en de kosten van versturen. Uurwerk maakt gratis conceptfacturen; voor versturen vanuit de app is Pro nodig.' },
+  {
+    question: 'Wat is de beste urenregistratie app voor zzp&rsquo;ers in 2027?',
+    answer: `Dat hangt af van je apparaat en wat je met je uren doet. Wil je gratis uren en facturen op Android of in de browser, kijk dan naar Jortt Starter of Gekko Basic. Wil je ook je boekhouding in hetzelfde pakket, dan passen Moneybird of jortt ZZP. Werk je met een team of in het Engels, dan zijn Clockify en Toggl Track gemaakt voor meerdere gebruikers. Werk je alleen op een iPhone of iPad en factureer je per uur, dan past Uurwerk. Wij vergeleken ${count} apps op hun officiële websites op ${CHECKED_LABEL}.`,
+  },
+  {
+    question: 'Welke urenregistratie app is gratis?',
+    answer: 'Jortt Starter en Gekko Basic zijn gratis, met uren én facturen. Clockify is gratis voor maximaal 5 gebruikers, maar zonder facturen. Toggl Track is gratis voor maximaal 3 gebruikers. In Uurwerk zijn uren, klanten, projecten en conceptfacturen gratis; voor versturen is Pro nodig. Moneybird heeft geen gratis pakket, wel 60 dagen proefperiode. Lees meer bij <a href="/urenregistratie-app-gratis/">gratis urenregistratie app</a>.',
+  },
+  {
+    question: 'Welke urenregistratie app werkt op iPhone én Android?',
+    answer: 'Jortt, Moneybird, Gekko, Clockify en Toggl Track hebben apps voor iPhone en Android en werken ook in de browser. Uurwerk en atWork zijn er alleen voor Apple-apparaten.',
+  },
+  {
+    question: 'Welke urenregistratie app is geschikt voor een team?',
+    answer: 'Clockify en Toggl Track zijn gemaakt voor teams; goedkeuring van uren zit bij Clockify vanaf Standard. Bij Moneybird krijg je 5 gebruikers vanaf het Groei-pakket, bij Gekko betaal je met Premium € 6 per extra gebruiker en in Jortt schrijven medewerkers uren op hetzelfde project. Uurwerk heeft geen medewerkersaccounts.',
+  },
   {
     question: 'Wat kost een urenregistratie app?',
-    answer:
-      PRO_PRICE_ANSWER,
+    answer: `Een betaalde optie met uren per app, gecontroleerd op ${CHECKED_LABEL}; goedkopere en duurdere pakketten staan bij elke app en op de prijspagina van de maker. ${COMPARED_APPS.filter((app) => app.id !== 'uurwerk').map((app) => `${app.name}: ${app.price}`).join('; ')}. ${PRO_PRICE_ANSWER}`,
   },
   {
-    question: 'Wat is de eenvoudigste urenregistratie app voor iPhone?',
-    answer:
-      'De eenvoudigste app is de app die je daadwerkelijk elke dag gebruikt: snel starten, uren invoeren in een paar tikken en direct overzicht. Uurwerk is met dat doel gemaakt: een timer, handmatige invoer en overzichten per klant, zonder boekhoudmodules die je niet nodig hebt.',
+    question: 'Waarom staat Uurwerk bovenaan deze vergelijking?',
+    answer: 'Deze website is van de maker van Uurwerk. Daarom staat Uurwerk eerst en de andere apps daarna op alfabet. De volgorde is geen ranglijst en er staan geen cijfers of sterren bij. Elke app is beschreven met wat de officiële website of App Store-pagina zelf zegt, met de bron en de datum van controle.',
   },
   {
-    question: 'Kan ik met een urenregistratie app ook factureren?',
-    answer:
-      'Sommige apps registreren alleen tijd, andere zetten je uren ook om in een factuur. Uurwerk doet dat laatste: je kiest de openstaande uren van een klant en de app maakt er een conceptfactuur met btw van, die je als PDF kunt exporteren.',
+    question: 'Werkt Uurwerk op Android of in de browser?',
+    answer: 'Nee. Uurwerk is er voor iPhone en iPad. Er is geen Android-versie en geen webversie in de browser. Heb je Android of werk je vooral op een computer, kies dan een app uit de tabel die daar wel werkt.',
   },
   {
     question: 'Is een app beter dan Excel voor urenregistratie?',
-    answer:
-      'Een app is handig als je een timer en vaste klant- en projectvelden wilt. Excel geeft meer vrijheid in de indeling; je controleert zelf formules en bestanden. Bij beide moet je consequent registreren. Bekijk de vergelijking en gratis template bij <a href="/urenregistratie-excel/">urenregistratie in Excel</a>.',
+    answer: 'Een app is handig als je een timer en vaste klant- en projectvelden wilt. Excel geeft meer vrijheid in de indeling; je controleert zelf formules en bestanden. Bij beide moet je consequent registreren. Bekijk de vergelijking en gratis template bij <a href="/urenregistratie-excel/">urenregistratie in Excel</a>.',
   },
 ];
 ---
 
 <Guide
   slug="urenregistratie-app"
-  metaTitle="Beste urenregistratie app voor zzp: zo kies je | Uurwerk"
-  description="Welke urenregistratie app is de beste voor jouw werk? Kies op apparaat, facturatie, teamgebruik en kosten. Met echte voorbeelden van Uurwerk voor iPhone."
-  h1="Beste urenregistratie app voor zzp&rsquo;ers: zo kies je"
-  dateModified="2026-11-12"
-  answer="De beste urenregistratie app voor een zzp&rsquo;er werkt op je eigen telefoon, legt uren vast met een timer of handmatige invoer en koppelt ze aan klanten en projecten. Factureer je per uur, kies dan een app die openstaande uren omzet in een factuur. Welke app dat is, hangt af van je apparaat, of je alleen werkt en wat je wilt betalen."
+  metaTitle="Beste urenregistratie-apps zzp 2027: 7 vergeleken | Uurwerk"
+  description="Jortt, Moneybird, Gekko, Toggl Track, Clockify, atWork en Uurwerk vergeleken op platform, gratis plan, prijs, facturen, teams en Nederlands. Met bronnen."
+  h1="Beste urenregistratie-apps voor zzp&rsquo;ers in 2027: 7 vergeleken"
+  dateModified="2026-12-21"
+  answer={`Er is geen app die voor iedereen de beste is. Wil je gratis uren en facturen, ook op Android of in de browser, dan bieden Jortt Starter en Gekko Basic dat. Moneybird en jortt ZZP combineren uren met je boekhouding. Clockify en Toggl Track zijn Engelstalige timers voor teams. atWork is voor urenstaten op Apple-apparaten met een eenmalige aankoop. Uurwerk is voor zzp&rsquo;ers met een iPhone of iPad die per uur factureren. Alles gecontroleerd op de officiële websites op ${CHECKED_LABEL}.`}
   faq={faq}
+  schemas={[comparisonItemListSchema(pageUrl)]}
 >
-  <h2>Wat is de beste urenregistratie app voor jouw situatie?</h2>
-  <p>Er is geen app die voor iedereen de beste is. Begin bij je situatie en kijk dan welk type app daarbij hoort:</p>
-  <p class="comparison-hint">Schuif de tabel opzij om alle kolommen te bekijken.</p>
-  <div class="table-scroll comparison-table" tabindex="0" role="region" aria-label="Welke urenregistratie app past bij welke situatie"><table><thead><tr><th scope="col">Jouw situatie</th><th scope="col">Kies een app met</th><th scope="col">Past Uurwerk?</th></tr></thead><tbody>
-    <tr><th scope="row">Zzp&rsquo;er met iPhone, factureert per uur</th><td>Timer, klanten met tarief en facturen uit openstaande uren</td><td>Ja, hiervoor is Uurwerk gemaakt.</td></tr>
-    <tr><th scope="row">Alleen tijd meten, facturen maak je elders</th><td>Snelle invoer en een urenoverzicht per periode</td><td>Ja, met de gratis functies.</td></tr>
-    <tr><th scope="row">Android-telefoon of werken in de browser</th><td>Een Android-app of webversie</td><td>Nee, Uurwerk is er alleen voor iPhone.</td></tr>
-    <tr><th scope="row">Personeel dat uren invoert</th><td>Medewerkersaccounts, rechten en goedkeuring</td><td>Nee, Uurwerk is voor één gebruiker.</td></tr>
-    <tr><th scope="row">Uren, btw-aangifte en bank in één pakket</th><td>Een boekhoudpakket met urenmodule</td><td>Nee, Uurwerk is geen boekhoudprogramma.</td></tr>
-  </tbody></table></div>
-  <p>Test daarna met een echte werkdag: twee klanten en een pauze. Kun je de tijd makkelijk corrigeren en zie je per klant het juiste totaal? De <a href="/urenregistratie-software/">softwarevergelijking</a> helpt als je teamfuncties of een breder pakket overweegt. Zoek je vooral iets wat niets kost, lees dan waar je op let bij de <a href="/urenregistratie-app-gratis/">beste gratis urenregistratie app</a>.</p>
-  <h3>Urenapp, tijdregistratie app of tijdschrijven app?</h3>
-  <p>De namen verschillen, de taak is dezelfde: gewerkte tijd vastleggen en terugvinden. Een tijdschrijven app of &ldquo;uurtje-factuurtje app&rdquo; legt de nadruk op declarabele uren die op een factuur komen. Een tijdregistratie app voor personeel draait om begin- en eindtijden en controle door een leidinggevende. Lees de omschrijving van de functies en ga niet af op de naam.</p>
+  <h2 id="vergelijkingstabel">De {count} apps in één tabel</h2>
+  <p>Per app staat op welke apparaten hij werkt, of hij geschikt is voor teams, wat gratis is, wat een betaalde optie met uren kost, en of facturen en Nederlands erin zitten. Andere pakketten en hun grenzen staan bij elke app.</p>
+  <p class="comparison-hint app-table-hint">Schuif de tabel opzij om alle kolommen te bekijken.</p>
+  <div class="table-scroll comparison-table app-table" tabindex="0" role="region" aria-label={`${count} urenregistratie-apps vergeleken`}>
+    <table>
+      <caption>Gecontroleerd op <time datetime={CHECKED}>{CHECKED_LABEL}</time> op de officiële websites en App Store-pagina's</caption>
+      <thead>
+        <tr>
+          <th scope="col">App</th>
+          <th scope="col">Platform</th>
+          <th scope="col">Teams</th>
+          <th scope="col">Gratis plan</th>
+          <th scope="col">Prijs</th>
+          <th scope="col">Facturen</th>
+          <th scope="col">Nederlands</th>
+        </tr>
+      </thead>
+      <tbody>
+        {COMPARED_APPS.map((app) => (
+          <tr>
+            <th scope="row"><a href={`#${app.id}`}>{app.name}</a></th>
+            <td>{app.platform}</td>
+            <td>{app.teams}</td>
+            <td>{app.free}</td>
+            <td>{app.price}</td>
+            <td>{app.invoicing}</td>
+            <td>{app.dutch}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">Deze website is van de maker van Uurwerk. Uurwerk staat daarom eerst; de andere apps volgen op alfabet. Dit is geen ranglijst. Prijzen zijn per maand tenzij anders vermeld en kunnen veranderen: kijk op de bronpagina voor de actuele prijs. <a href="#zo-vergeleken">Zo hebben we vergeleken</a>.</p>
+
+  <h2>Welke app past bij jouw situatie?</h2>
+  <ul>
+    <li><strong>Gratis uren én facturen, ook op Android of in de browser:</strong> <a href="#jortt">Jortt Starter</a> of <a href="#gekko">Gekko Basic</a>.</li>
+    <li><strong>Uren, facturen en je hele boekhouding in één pakket:</strong> <a href="#moneybird">Moneybird</a> of jortt ZZP.</li>
+    <li><strong>Een team of medewerkers die uren schrijven:</strong> <a href="#clockify">Clockify</a> of <a href="#toggl-track">Toggl Track</a>. Heb je een vakbedrijf met medewerkers, kijk dan ook naar <a href="https://profexio.nl/urenregistratie-app">Profexio, een urenregistratie-app voor vakbedrijven met medewerkers</a>.</li>
+    <li><strong>Alleen urenstaten op Apple-apparaten, liever eenmalig betalen:</strong> <a href="#atwork">atWork</a>.</li>
+    <li><strong>Alleen werken op iPhone of iPad en per uur factureren:</strong> <a href="#uurwerk">Uurwerk</a>.</li>
+  </ul>
+
+  <h2>De {count} apps per stuk</h2>
+  {COMPARED_APPS.map((app) => (
+    <section class="app-review" id={app.id} aria-labelledby={`${app.id}-titel`}>
+      <h3 id={`${app.id}-titel`}>{app.name}: {app.kind.charAt(0).toLowerCase() + app.kind.slice(1)}</h3>
+      <p>{app.summary}</p>
+      <dl class="app-facts">
+        <div><dt>Platform</dt><dd>{app.platform}</dd></div>
+        <div><dt>Gratis plan</dt><dd>{app.free}</dd></div>
+        <div><dt>Prijs</dt><dd>{app.price}</dd></div>
+        <div><dt>Teams</dt><dd>{app.teams}</dd></div>
+      </dl>
+      <h4>Sterk</h4>
+      <ul>{app.strengths.map((item) => <li>{item}</li>)}</ul>
+      <h4>Let op</h4>
+      <ul>{app.watch.map((item) => <li>{item}</li>)}</ul>
+      <p><strong>Past bij jou als:</strong> {app.fitsWhen}</p>
+      <p class="app-source">
+        Bron{app.sources.length > 1 ? 'nen' : ''}:{' '}
+        {app.sources.map((source, index) => (
+          <>{index > 0 && ', '}<a href={source.url}>{source.label}</a></>
+        ))}. Gecontroleerd op <time datetime={CHECKED}>{CHECKED_LABEL}</time>.
+      </p>
+    </section>
+  ))}
+
+  <h2 id="zo-vergeleken">Zo hebben we vergeleken</h2>
+  <p>We zetten Uurwerk naast zes apps die vaak genoemd worden als zzp&rsquo;ers naar een urenregistratie-app zoeken. Per app lazen we op {CHECKED_LABEL} de prijspagina, de pagina over urenregistratie en de app-pagina op de eigen website, of de App Store-pagina als de maker geen eigen productsite heeft. Alleen wat daar staat, staat hier. Wat de maker niet vermeldt, noemen we &ldquo;niet vermeld&rdquo;.</p>
+  <p>We geven geen cijfers, sterren of plaatsen, en we hebben de andere apps niet zelf getest. Zie je een fout of is een prijs veranderd? Meld het via de <a href="/contact/">contactpagina</a>.</p>
+
   <h2>Hoe kies je een tool die uren direct omzet in facturen?</h2>
   <p>Volg één opdracht van ureninvoer tot factuur. Zo zie je of de app je werkproces ondersteunt. Controleer deze punten voordat je je klanten en uren overzet:</p>
   <p class="comparison-hint">Schuif de tabel opzij om alle kolommen te bekijken.</p>
@@ -64,91 +135,41 @@ const faq: FaqEntry[] = [
     <tr><th scope="row">Openstaande uren</th><td>Zie je welke uren nog op de factuur moeten?</td><td>Openstaande uren kiezen voor een conceptfactuur.</td></tr>
     <tr><th scope="row">Controle en btw</th><td>Kun je regels, bedragen en btw controleren voordat je verstuurt?</td><td>Factuurvoorbeeld met regels, btw en totaal.</td></tr>
     <tr><th scope="row">Versturen en kosten</th><td>Welke handeling is gratis en wanneer betaal je?</td><td>Concepten gratis; voor versturen is Pro nodig.</td></tr>
-    <tr><th scope="row">Apparaat en administratie</th><td>Werkt het op jouw apparaat en kun je je administratie bewaren?</td><td>iPhone-app met PDF-facturen. Controleer je eigen bewaar- en exportbehoefte.</td></tr>
+    <tr><th scope="row">Apparaat en administratie</th><td>Werkt het op jouw apparaat en kun je je administratie bewaren?</td><td>iPhone- en iPad-app met PDF-facturen. Controleer je eigen bewaar- en exportbehoefte.</td></tr>
   </tbody></table></div>
   <h3>Zo ziet uren factureren eruit in Uurwerk</h3>
   <InvoiceSteps />
   <p>Volg de <a href="/uren-factureren/">handleiding voor uren factureren</a> of bekijk <a href="/urenregistratie-app-gratis/">wat gratis is en waarvoor je Pro nodig hebt</a>.</p>
-  <h2>Welke werkwijze past bij je?</h2>
-  <p><strong>Een spreadsheet</strong> past bij wie zelf wil rekenen en een flexibel document nodig heeft. Begin met het <a href="/urenstaat-maken/#downloads">gratis urenstaatsjabloon</a>. <strong>Een lichte iPhone-app</strong> past bij zelfstandig werken met timer, klanten en facturen. Heb je teams, bankkoppelingen of een volledige boekhouding nodig, vergelijk dan een uitgebreider pakket op die functies.</p>
-  <h2>Wat is een urenregistratie app?</h2>
-  <p>
-    Een urenregistratie app vervangt de papieren urenstaat of het Excel-bestand waarin je
-    gewerkte uren bijhoudt. Je legt per werkdag vast hoeveel tijd je aan welke klant of welk
-    project hebt besteed, meestal met een korte omschrijving van het werk. Goede apps rekenen
-    daar direct een bedrag bij uit op basis van je uurtarief.
-  </p>
-  <p>
-    Voor zelfstandigen heeft urenregistratie drie doelen: je weet wat je kunt factureren, je ziet
-    waar je tijd naartoe gaat en je bouwt een administratie op waarmee je bijvoorbeeld
-    het <a href="/urencriterium/">urencriterium</a> kunt onderbouwen richting de Belastingdienst.
-  </p>
-
-  <h2>Deze functies heb je echt nodig</h2>
-  <ul>
-    <li>
-      <strong>Timer &eacute;n handmatige invoer.</strong> Een timer voor gefocust werk, handmatige
-      invoer voor uren die je achteraf invult. Je wilt beide, want geen enkele werkdag is gelijk.
-    </li>
-    <li>
-      <strong>Klanten en projecten.</strong> Een klant- of projectkoppeling maakt je uren later gemakkelijker terug te vinden en te factureren. Kies een app waarin je tarieven en btw per klant vastlegt.
-    </li>
-    <li>
-      <strong>Urenoverzicht per periode.</strong> Totaal uren en totaal bedrag per week, maand
-      of project, zodat je facturen en administratie kloppen.
-    </li>
-    <li>
-      <strong>Omschrijving per urenregel.</strong> Over drie maanden weet je niet meer wat
-      &ldquo;3 uur, dinsdag&rdquo; was. Een omschrijving maakt je registratie controleerbaar.
-    </li>
-    <li>
-      <strong>Van uren naar factuur.</strong> Als de app openstaande uren direct omzet in een
-      factuur, sla je een complete handmatige stap over en vergeet je geen declarabele uren.
-    </li>
-  </ul>
-
-  <h2>Wat je meestal niet nodig hebt</h2>
-  <p>
-    Veel urenregistratiesoftware is gebouwd voor teams en bedrijven: roosters, verlofregistratie,
-    goedkeuringsflows en koppelingen met salarisadministratie. Werk je alleen of met een enkele
-    opdrachtgever, dan betaal je daarmee voor complexiteit die je nooit gebruikt.
-    Een <a href="/urenregistratie-zzp/">urenregistratie voor zzp&rsquo;ers</a> mag licht en simpel
-    zijn.
-  </p>
 
   <h2>Waar je op let bij het kiezen</h2>
   <ol>
-    <li>
-      <strong>Invoersnelheid.</strong> Uren invoeren moet in seconden kunnen, anders stel je het
-      uit en klopt je registratie niet meer.
-    </li>
-    <li>
-      <strong>Nederlandse begrippen.</strong> Btw-tarieven, urencriterium, factuureisen: een
-      Nederlandstalige app die hierop is ingericht scheelt vertaalwerk en fouten.
-    </li>
-    <li>
-      <strong>Overzicht zonder rapportendoolhof.</strong> E&eacute;n scherm met je uren en
-      bedragen per periode is waardevoller dan twintig exporteerbare rapporten.
-    </li>
-    <li>
-      <strong>Eerlijk prijsmodel.</strong> Controleer wat gratis is en waarvoor je betaalt,
-      voordat je al je gegevens invoert.
-    </li>
+    <li><strong>Je apparaat.</strong> Werkt de app op je telefoon én op de computer waarop je factureert? Niet elke app heeft Android, iPhone en een browserversie.</li>
+    <li><strong>Invoersnelheid.</strong> Uren invoeren moet in seconden kunnen, met een timer en handmatige invoer voor uren die je achteraf invult.</li>
+    <li><strong>Van uren naar factuur.</strong> Kies een app die openstaande uren per klant omzet in een factuur, zodat je geen declarabele uren vergeet.</li>
+    <li><strong>Nederlandse begrippen.</strong> Btw, urencriterium en factuureisen: een Nederlandstalige app scheelt vertaalwerk. Clockify en Toggl Track zijn er niet in het Nederlands.</li>
+    <li><strong>Eerlijk prijsmodel.</strong> Controleer wat gratis is, of de prijs per gebruiker is en of de prijs met of zonder btw is, voordat je al je gegevens invoert.</li>
   </ol>
+  <p>Werk je alleen, dan heb je roosters, verlof en goedkeuringsflows meestal niet nodig. Een <a href="/urenregistratie-zzp/">urenregistratie voor zzp&rsquo;ers</a> mag licht en simpel zijn. Wil je weten hoe een webdienst verschilt van een app op je telefoon, lees dan over <a href="/online-urenregistratie/">online urenregistratie</a>. Voor uitgebreidere pakketten helpt de <a href="/urenregistratie-software/">softwarevergelijking</a>.</p>
 
-  <h2>Uurwerk als eenvoudig voorbeeld</h2>
-  <p>
-    <a href="/">Uurwerk is een Nederlandstalige urenregistratie app voor iPhone</a>, gemaakt voor zzp&rsquo;ers,
-    freelancers en kleine ondernemers. De app doet precies wat hierboven staat: uren registreren
-    met timer of handmatige invoer, klanten en projecten met eigen uurtarief en btw, overzichten
-    per week of maand en facturen maken van openstaande uren. Urenregistratie, klanten, projecten
-    en conceptfacturen zijn gratis; alleen voor het versturen van facturen is Uurwerk Pro nodig.
-  </p>
   <ProductIdentity />
 </Guide>
 
 <style>
   .comparison-table table { min-width: 620px; }
+  .app-table table { min-width: 880px; }
+  .app-table caption { caption-side: bottom; }
   .comparison-hint { display: none; }
-  @media (max-width: 700px) { .comparison-hint { display: block; font-size: 0.85rem; } }
+  .app-table-hint { display: block; font-size: 0.85rem; }
+  .table-note { font-size: 0.9375rem; color: var(--ink-2); }
+  .app-review { scroll-margin-top: 96px; }
+  .app-review + .app-review { margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--line); }
+  .app-review h4 { margin: 20px 0 8px; font-size: 1rem; }
+  .app-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; margin: 20px 0; padding: 18px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+  .app-facts dt { font-size: 0.8125rem; font-weight: 600; color: var(--ink-3); }
+  .app-facts dd { margin: 2px 0 0; font-size: 0.9375rem; }
+  .app-source { font-size: 0.9375rem; color: var(--ink-2); }
+  @media (max-width: 700px) {
+    .comparison-hint { display: block; font-size: 0.85rem; }
+    .app-facts { grid-template-columns: minmax(0, 1fr); }
+  }
 </style>
