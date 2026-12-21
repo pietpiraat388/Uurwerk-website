@@ -116,6 +116,9 @@ test('decimal hours to whole minutes, with comma or point', () => {
   assert.equal(decimalHoursToMinutes('7.75'), 465);
   assert.equal(decimalHoursToMinutes('0,1'), 6);
   assert.equal(decimalHoursToMinutes('1,999'), 120);
+  // Een punt met drie cijfers is bij uren een decimaalteken, geen duizendtal.
+  assert.equal(decimalHoursToMinutes('0.125'), 8);
+  assert.equal(decimalHoursToMinutes('7.125'), 428);
   assert.equal(decimalHoursToMinutes(''), null);
   assert.ok(Number.isNaN(decimalHoursToMinutes('7:30')));
   assert.ok(Number.isNaN(decimalHoursToMinutes('-2')));

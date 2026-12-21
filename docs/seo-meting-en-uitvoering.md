@@ -32,15 +32,15 @@ De vier regels tellen op tot 42 vertoningen; 35 gaan naar de urenstaatpagina. De
 
 ## Conversiemeting aansluiten
 
-`ConversionTracking.astro` en `HoursCalculator.astro` dispatchen op `document` een `CustomEvent` met naam `uurwerk:conversion`. Zonder aangesloten analyticsdienst verlaat dit de browser niet en wordt het niet bewaard.
+`ConversionTracking.astro` en de rekenhulpen dispatchen op `document` een `CustomEvent` met naam `uurwerk:conversion`. Zonder aangesloten analyticsdienst verlaat dit de browser niet en wordt het niet bewaard.
 
 | `detail.name` | Moment | Overige velden |
 | --- | --- | --- |
 | `app_store_click` | Klik op een App Store-link | `page`, `placement` |
 | `template_download` | Klik op een lokale downloadlink | `page`, `placement`, `file` |
-| `hours_calculator_complete` | Geldige berekening (op `/uren-berekenen/` één keer per paginabezoek) | `page`, `placement` (`hours-calculator` of `uren-berekenen`) |
+| `hours_calculator_complete` | Geldige berekening in een rekenhulp: `/urencriterium/`, `/uren-berekenen/`, `/tijd-optellen/`, `/uren-naar-decimalen/`, `/uurtarief-berekenen/` en `/werkdagen-2027/` (één keer per paginabezoek op `/uren-berekenen/` en de nieuwe rekentools) | `page`, `placement` (`hours-calculator`, `uren-berekenen`, `tijd-optellen`, `uren-naar-decimalen`, `uurtarief-berekenen` of `werkdagen`) |
 
-Een downloadklik bewijst niet dat een bestand is opgeslagen; een App Store-klik is geen installatie of aankoop. De rekenhulpen geven geen ingevulde uren, tijden of bedragen door. URL-querystrings worden niet meegestuurd. De deellink van `/uren-berekenen/` zet de ingevulde tijden in het URL-fragment (`#…`); browsers sturen dat niet naar de server.
+Een downloadklik bewijst niet dat een bestand is opgeslagen; een App Store-klik is geen installatie of aankoop. De rekenhulpen geven geen ingevulde uren, tijden of bedragen door. URL-querystrings worden niet meegestuurd. De deellink van `/uren-berekenen/` en `/tijd-optellen/` zet de ingevulde tijden in het URL-fragment (`#…`); browsers sturen dat niet naar de server.
 
 Na keuze van de analyticsdienst: voeg één adapter toe die deze events doorzet, sluit paginabezoeken aan, controleer de verwerking en pas de privacyinformatie aan op de daadwerkelijke inrichting. Eventontvangst is lokaal getest; er is nog geen dashboard of productiekoppeling. Er staan geen credentials in de broncode.
 

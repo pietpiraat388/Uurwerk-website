@@ -15,10 +15,10 @@ const hoursFormat = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1 })
 const hours = (minutes: number) => hoursFormat.format(minutes / 60);
 ---
 
-<section class="tc" id="rekenmachine" aria-label={`Werkdagen en werkuren ${year} berekenen`} data-calculator data-workdays-calculator data-urencriterium={URENCRITERIUM}>
+<section class="tc" id="rekenmachine" aria-label="Werkdagen en werkuren berekenen" data-calculator data-workdays-calculator data-urencriterium={URENCRITERIUM}>
   <div class="tc-grid">
     <form novalidate data-form="workdays">
-      <h2 class="tc-title">Jouw werkuren in {year}</h2>
+      <h2 class="tc-title">Jouw werkuren in <span data-out="title-year">{year}</span></h2>
       <p class="tc-intro">Werkdagen zijn maandag tot en met vrijdag zonder feestdagen. Haal je vakantie eraf en zie je werkuren en declarabele uren.</p>
       <div class="tc-fields">
         <div class="tc-field">
@@ -99,6 +99,7 @@ const hours = (minutes: number) => hoursFormat.format(minutes / 60);
       if (percent === null || Number.isNaN(percent) || percent < 0 || percent > 100) return fail(billableInput, 'Vul een percentage van 0 tot en met 100 in.');
       const plan = yearPlan({ year, minutesPerDay, vacationDays: vacation, optionalOff: field('optional').checked, billablePercent: percent });
       out('year').textContent = String(year);
+      out('title-year').textContent = String(year);
       out('worked').textContent = hours(plan.workedMinutes);
       out('available').textContent = String(plan.available);
       out('workdays').textContent = String(plan.workdays);

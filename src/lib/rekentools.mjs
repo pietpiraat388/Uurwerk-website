@@ -1,13 +1,13 @@
 // Rekenregels voor /uren-naar-decimalen/, /uurtarief-berekenen/ en /werkdagen-2027/.
 // Tijden rekenen in hele minuten en bedragen in hele centen, net als work-hours.mjs.
 
-import { parseNumber } from './work-hours.mjs';
+import { parseHours } from './work-hours.mjs';
 
 export const URENCRITERIUM = 1225;
 
 /** Decimale uren (7,3 of 7.3) naar hele minuten: 438. Null voor leeg, NaN voor ongeldig. */
 export function decimalHoursToMinutes(input) {
-  const hours = parseNumber(input);
+  const hours = parseHours(input);
   if (hours === null || Number.isNaN(hours)) return hours;
   return Math.round(hours * 60);
 }
