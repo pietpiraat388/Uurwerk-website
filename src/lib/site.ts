@@ -99,11 +99,11 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: 'urenregistratie-app',
-    title: 'Beste urenregistratie app voor zzp’ers: zo kies je',
-    navTitle: 'Beste urenregistratie app kiezen',
+    title: 'Beste urenregistratie-apps voor zzp’ers in 2027: 7 vergeleken',
+    navTitle: 'Urenregistratie-apps vergeleken',
     description:
-      'Welke urenregistratie app is de beste voor jouw werk? Kies op apparaat, facturatie, teamgebruik en kosten. Een praktische keuzehulp voor zzp’ers en kleine ondernemers.',
-    hook: 'Welke app past bij je apparaat, je facturen en je budget?',
+      'Uurwerk, Jortt, Moneybird, Gekko, Toggl Track, Clockify en atWork vergeleken op platform, gratis plan, prijs, facturen, teams en Nederlands, met bron en controledatum per app.',
+    hook: 'Zeven apps naast elkaar: platform, gratis plan, prijs, facturen en teams.',
   },
   {
     slug: 'urenregistratie-zzp',
