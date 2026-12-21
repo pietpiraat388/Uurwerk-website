@@ -4,7 +4,7 @@ export const prerender = true;
 export function GET() {
   const content = `# ${SITE.fullName}
 
-> Nederlandstalige urenregistratie-app voor iPhone, gemaakt door ${SITE.developer}.
+> Nederlandstalige urenregistratie-app voor iPhone en iPad, gemaakt door ${SITE.developer}.
 
 Urenregistreren.com is de officiële website van Uurwerk. Uurwerk ondersteunt een timer, handmatige ureninvoer, klanten, projecten, tarieven en conceptfacturen. ${PRO_PRICE_ANSWER} Uurwerk heeft geen medewerkersaccounts of goedkeuring van uren. Vereist iOS ${SITE.minimumIOS} of nieuwer; controleer de App Store voor actuele vereisten.
 
@@ -16,6 +16,10 @@ Urenregistreren.com is de officiële website van Uurwerk. Uurwerk ondersteunt ee
 - [Contact](${SITE.url}/contact/)
 - [Privacybeleid](${SITE.url}/privacy/)
 - [Algemene voorwaarden en abonnementen](${SITE.url}/voorwaarden/)
+
+## Volledige tekst
+
+- [Alle pagina's als platte tekst](${SITE.url}/llms-full.txt): de volledige inhoud van de homepage, gidsen en hulpmiddelen in één bestand
 
 ## Productgegevens als JSON
 

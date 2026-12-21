@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "trailingSlash": true,
   "redirects": [
     { "source": "/urencriterium-zzp", "destination": "/urencriterium/", "permanent": true },
     { "source": "/urencriterium-zzp/", "destination": "/urencriterium/", "permanent": true },

@@ -43,9 +43,9 @@ export interface Guide {
 export const GUIDES: Guide[] = [
   {
     slug: 'urenregistratie',
-    title: 'Urenregistratie: uitleg, voorbeelden en hulpmiddelen',
+    title: 'Urenregistratie: wat het is en welke aanpak bij je past',
     navTitle: 'Urenregistratie',
-    description: 'Wat is urenregistratie en hoe begin je? Kies een werkwijze, bekijk voorbeelden en vind de juiste gids voor jouw situatie.',
+    description: 'Wat is urenregistratie en welke aanpak past bij jou? Een korte keuzehulp met per situatie één gids.',
     hook: 'Begin hier: kies je werkwijze en vind de juiste gids.',
   },
   {
@@ -64,9 +64,9 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: 'urenregistratie-excel',
-    title: 'Urenregistratie Excel: gratis template, voorbeeld en formules',
+    title: 'Urenregistratie in Excel: zelf maken met formules',
     navTitle: 'Urenregistratie Excel',
-    description: 'Download een gratis Excel-template voor urenregistratie of bouw zelf een urenlijst. Met voorbeeldweek, formules voor pauzes, overuren en totalen per klant.',
+    description: 'Bouw je eigen urenregistratie in Excel: kolommen, formules voor werkuren, pauzes, overuren en totalen per klant, met een ingevulde voorbeeldweek en gratis template.',
     hook: 'Download een template, bouw je eigen urenlijst en controleer de formules.',
   },
   {
@@ -110,7 +110,7 @@ export const GUIDES: Guide[] = [
     title: 'Urenregistratie voor zzp’ers: voorbeeld, regels en aanpak',
     navTitle: 'Urenregistratie zzp',
     description:
-      'Hoe houd je als zzp’er je uren bij? Met een voorbeeldweek, uitleg over verplichting en urenverantwoording en een vergelijking van app, Excel en software.',
+      'Hoe houd je als zzp’er je uren bij? Met een voorbeeldweek, uitleg over verplichting en urenverantwoording richting opdrachtgever en Belastingdienst, en de keuze tussen app, Excel en software.',
     hook: 'Voorbeeldweek, regels en de keuze tussen app en Excel voor zelfstandigen.',
   },
   {
@@ -147,7 +147,7 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: 'urenstaat-maken',
-    title: 'Urenstaat maken: voorbeeld en gratis sjabloon',
+    title: 'Urenstaat: gratis sjabloon in Excel en PDF + voorbeeld',
     navTitle: 'Urenstaat maken',
     description:
       'Maak een urenstaat met een ingevuld voorbeeld en gratis Excel- en PDF-sjablonen. Ook te gebruiken als urenlijst, urenbriefje of weekstaat.',

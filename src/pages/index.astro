@@ -36,9 +36,9 @@ import uiTimer from '../assets/v2/ui-timer.png';
 import uiTotaalVandaag from '../assets/v2/ui-totaal-vandaag.png';
 import uiWeek from '../assets/v2/ui-week.png';
 
-const title = 'Urenregistratie app voor zzp’ers | Uurwerk voor iPhone';
+const title = 'Uurwerk – urenregistratie app voor iPhone';
 const description =
-  'Uurwerk is een urenregistratie app voor iPhone. Houd gratis uren bij per klant en project, met timer of handmatig, en maak er conceptfacturen van.';
+  'Uurwerk is een urenregistratie app voor iPhone en iPad. Houd gratis uren bij per klant en project, met timer of handmatig, en maak er conceptfacturen van.';
 
 const schemas = [softwareApplicationSchema(), websiteSchema(), faqSchema(faqEntries)];
 
@@ -150,8 +150,8 @@ const iphoneScreens = [
           loading="eager"
           class="device hero-iphone"
         />
-        <Image src={kaartDeclarabel} alt="" width={200} widths={[140, 200, 400]} sizes="(max-width: 767px) 40vw, 200px" loading="eager" class="float hero-float-billable" />
-        <Image src={kaartGetekend} alt="" width={260} widths={[200, 260, 520]} sizes="(max-width: 767px) 56vw, 260px" loading="eager" class="float hero-float-signed" />
+        <Image src={kaartDeclarabel} alt="Kaart uit Uurwerk: 82% van de uren deze week is declarabel" width={200} widths={[140, 200, 400]} sizes="(max-width: 767px) 40vw, 200px" loading="eager" class="float hero-float-billable" />
+        <Image src={kaartGetekend} alt="Melding in Uurwerk: urenbriefje getekend door de klant, 18 uur en 30 minuten" width={260} widths={[200, 260, 520]} sizes="(max-width: 767px) 56vw, 260px" loading="eager" class="float hero-float-signed" />
       </div>
     </div>
   </section>
@@ -207,7 +207,7 @@ const iphoneScreens = [
           </div>
           <div class="tile-media">
             <Image src={iphoneFactuur} alt="Conceptfactuur in Uurwerk met urenregels, btw en totaalbedrag" width={160} widths={[150, 160, 320]} sizes="160px" loading="lazy" class="device tile-phone tile-phone-sm" />
-            <Image src={kaartPdf} alt="" width={240} widths={[240, 480]} sizes="240px" loading="lazy" class="float tile-float-pdf" />
+            <Image src={kaartPdf} alt="Factuur als PDF uit Uurwerk, klaar om te versturen" width={240} widths={[240, 480]} sizes="240px" loading="lazy" class="float tile-float-pdf" />
           </div>
         </article>
         <article class="tile tile-dark tile-half tile-split">
@@ -414,7 +414,7 @@ const iphoneScreens = [
       <div class="split-visual visual-mint">
         <Image src={iphoneUren} alt="Urenoverzicht per maand in Uurwerk met totaal uren en totaal bedrag" width={206} widths={[150, 206, 412]} sizes="(max-width: 767px) 40vw, 206px" loading="lazy" class="device v3-iphone-a" />
         <Image src={iphoneProjecten} alt="Projectenoverzicht in Uurwerk met per project het aantal uren en het bijbehorende bedrag" width={206} widths={[150, 206, 412]} sizes="(max-width: 767px) 40vw, 206px" loading="lazy" class="device v3-iphone-b" />
-        <Image src={kaartDeclarabel} alt="" width={206} widths={[150, 206, 412]} sizes="(max-width: 767px) 40vw, 206px" loading="lazy" class="float v3-card" />
+        <Image src={kaartDeclarabel} alt="Kaart uit Uurwerk met het percentage declarabele uren van deze week" width={206} widths={[150, 206, 412]} sizes="(max-width: 767px) 40vw, 206px" loading="lazy" class="float v3-card" />
       </div>
     </div>
   </section>
@@ -438,7 +438,7 @@ const iphoneScreens = [
       </div>
       <div class="split-visual visual-dark">
         <Image src={ipadFactuur} alt="Factuur controleren in Uurwerk op iPad met factuurvoorbeeld inclusief urenregels, btw en totaalbedrag" width={340} widths={[250, 340, 680]} sizes="(max-width: 767px) 64vw, 340px" loading="lazy" class="device v4-ipad" />
-        <Image src={kaartPdf} alt="" width={300} widths={[220, 300, 600]} sizes="(max-width: 767px) 56vw, 300px" loading="lazy" class="float v4-card" />
+        <Image src={kaartPdf} alt="PDF-factuur uit Uurwerk met factuurnummer en totaalbedrag" width={300} widths={[220, 300, 600]} sizes="(max-width: 767px) 56vw, 300px" loading="lazy" class="float v4-card" />
       </div>
     </div>
   </section>
@@ -448,7 +448,7 @@ const iphoneScreens = [
     <div class="container reading" data-reveal>
       <ProductIdentity variant="plain" />
       <div class="app-fit">
-        <h2>Urenregistratie app voor zzp&rsquo;ers: voor wie is Uurwerk?</h2>
+        <h2>Voor wie is Uurwerk?</h2>
         <p>
           Zoek je een app om uren bij te houden, dan kom je veel namen tegen: urenapp,
           tijdregistratie app, tijdschrijven app. Ze doen hetzelfde: je legt gewerkte tijd vast en
@@ -460,9 +460,10 @@ const iphoneScreens = [
           Uurwerk past als je alleen werkt en per uur factureert. Heb je Android, personeel of een
           volledige boekhouding nodig, dan past een andere oplossing beter. De
           gids <a href="/urenregistratie-app/">beste urenregistratie app kiezen</a> zet die afweging
-          op een rij. Lees ook hoe <a href="/urenregistratie-zzp/">urenregistratie voor zzp&rsquo;ers</a> werkt
-          en wat <a href="/online-urenregistratie/">online urenregistratie</a> oplevert tegenover
-          Excel.
+          op een rij. Wat je als zelfstandige vastlegt en waarom, lees je in de gids
+          over <a href="/urenregistratie-zzp/">urenregistratie zzp</a>. Wat
+          <a href="/online-urenregistratie/">online urenregistratie</a> oplevert tegenover Excel,
+          staat in een aparte gids.
         </p>
       </div>
       <p class="guide-pointer"><Icon name="book-open" size={20} /><span>Nieuw met uren vastleggen? Begin bij de <a href="/urenregistratie/">complete gids over urenregistratie</a> en kies een aanpak voor jouw werk.</span></p>
