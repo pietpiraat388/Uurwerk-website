@@ -20,7 +20,7 @@ const faq: FaqEntry[] = [
   },
   {
     question: 'Welke urenregistratie app werkt op iPhone én Android?',
-    answer: 'Jortt, Moneybird, Gekko, Clockify en Toggl Track hebben apps voor iPhone en Android. Uurwerk en atWork zijn er alleen voor Apple-apparaten. Jortt, Gekko, Clockify en Toggl Track werken ook in de browser.',
+    answer: 'Jortt, Moneybird, Gekko, Clockify en Toggl Track hebben apps voor iPhone en Android en werken ook in de browser. Uurwerk en atWork zijn er alleen voor Apple-apparaten.',
   },
   {
     question: 'Welke urenregistratie app is geschikt voor een team?',
@@ -28,7 +28,7 @@ const faq: FaqEntry[] = [
   },
   {
     question: 'Wat kost een urenregistratie app?',
-    answer: `Gekko Premium kost € 12 per maand, Moneybird Start € 15 per maand en jortt ZZP € 21,95 per maand excl. btw. Clockify Standard kost $ 5,49 en Toggl Starter $ 9 per gebruiker per maand bij jaarbetaling. atWork Plus is een eenmalige aankoop van € 14,99. ${PRO_PRICE_ANSWER}`,
+    answer: `De goedkoopste betaalde optie met uren per app, gecontroleerd op ${CHECKED_LABEL}: ${COMPARED_APPS.filter((app) => app.id !== 'uurwerk').map((app) => `${app.name}: ${app.price}`).join('; ')}. ${PRO_PRICE_ANSWER}`,
   },
   {
     question: 'Waarom staat Uurwerk bovenaan deze vergelijking?',

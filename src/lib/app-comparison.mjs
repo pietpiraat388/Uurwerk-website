@@ -2,13 +2,15 @@
 // Change a fact only after reading its source again, and move CHECKED with it.
 // No ratings, scores or rankings: the list order is Uurwerk first (this site's own app), then alphabetical.
 
+import { PRO_PRICING } from './site.ts';
+
 export const CHECKED = '2026-12-21';
-export const CHECKED_LABEL = '21 december 2026';
+export const CHECKED_LABEL = new Intl.DateTimeFormat('nl-NL', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(CHECKED));
 
 /**
  * @typedef {{ label: string, url: string }} Source
  * @typedef {{
- *   id: string, name: string, url: string, kind: string,
+ *   id: string, name: string, kind: string,
  *   platform: string, free: string, price: string, invoicing: string, teams: string, dutch: string,
  *   summary: string, strengths: string[], watch: string[], fitsWhen: string, sources: Source[],
  * }} ComparedApp
@@ -19,11 +21,10 @@ export const COMPARED_APPS = [
   {
     id: 'uurwerk',
     name: 'Uurwerk',
-    url: 'https://urenregistreren.com/',
     kind: 'Urenregistratie-app voor iPhone en iPad',
     platform: 'iPhone en iPad',
     free: 'Ja: uren, klanten, projecten en conceptfacturen',
-    price: 'Pro € 6,99 per maand of € 59,99 per jaar',
+    price: `Pro ${PRO_PRICING.monthlyLabel} per maand of ${PRO_PRICING.yearlyLabel} per jaar`.replaceAll('€ ', '€\u00a0'),
     invoicing: 'Ja; versturen vanuit de app met Pro',
     teams: 'Nee, één gebruiker',
     dutch: 'Ja',
@@ -49,7 +50,6 @@ export const COMPARED_APPS = [
   {
     id: 'atwork',
     name: 'atWork',
-    url: 'https://apps.apple.com/nl/app/atwork-urenregistratie/id857189697',
     kind: 'Urenregistratie-app voor Apple-apparaten',
     platform: 'iPhone, iPad, Mac en Apple Watch',
     free: 'Gratis download met in-app aankopen',
@@ -77,7 +77,6 @@ export const COMPARED_APPS = [
   {
     id: 'clockify',
     name: 'Clockify',
-    url: 'https://clockify.me/',
     kind: 'Tijdregistratie voor freelancers en teams',
     platform: 'Browser, iPhone, Android, Windows, Mac en Linux',
     free: 'Ja, tot 5 gebruikers, zonder facturen',
@@ -105,7 +104,6 @@ export const COMPARED_APPS = [
   {
     id: 'gekko',
     name: 'Gekko',
-    url: 'https://getgekko.com/nl/',
     kind: 'Administratie, facturen en uren',
     platform: 'Browser, iPhone en Android',
     free: 'Ja: Basic met facturen en uren, 1 gebruiker',
@@ -135,7 +133,6 @@ export const COMPARED_APPS = [
   {
     id: 'jortt',
     name: 'Jortt',
-    url: 'https://www.jortt.nl/',
     kind: 'Facturen, uren en boekhouding',
     platform: 'Browser, iPhone, iPad en Android',
     free: 'Ja: Starter met uren, projecten en facturen',
@@ -165,9 +162,8 @@ export const COMPARED_APPS = [
   {
     id: 'moneybird',
     name: 'Moneybird',
-    url: 'https://www.moneybird.nl/',
     kind: 'Boekhouding met urenregistratie',
-    platform: 'Computer, iPhone en Android',
+    platform: 'Browser, iPhone en Android',
     free: 'Nee, 60 dagen gratis proberen',
     price: 'Start € 15 per maand',
     invoicing: 'Ja, uren naar factuur',
@@ -196,7 +192,6 @@ export const COMPARED_APPS = [
   {
     id: 'toggl-track',
     name: 'Toggl Track',
-    url: 'https://toggl.com/track/',
     kind: 'Tijdregistratie voor freelancers en teams',
     platform: 'Browser, iPhone, iPad, Android, Windows en Mac',
     free: 'Ja, tot 3 gebruikers',
