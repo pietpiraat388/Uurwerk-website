@@ -1,0 +1,115 @@
+---
+import '../styles/tool-calc.css';
+import { formatDecimalHours, formatHM, formatHoursInWords, formatMinutesCount, hoursAndMinutes } from '../lib/work-hours.mjs';
+import { decimalHoursToMinutes } from '../lib/rekentools.mjs';
+
+// Startwaarden: dezelfde voorbeelden als het directe antwoord bovenaan de pagina.
+const toDecimal = hoursAndMinutes('7', '45');
+const toClock = decimalHoursToMinutes('7,3');
+---
+
+<section class="tc" id="rekenmachine" aria-label="Uren omrekenen naar decimalen en terug" data-calculator data-decimal-converter>
+  <div class="tc-split">
+    <form class="tc-pane" data-form="to-decimal" novalidate>
+      <h2 class="tc-title">Uren naar decimalen</h2>
+      <p class="tc-intro">Vul uren en minuten in.</p>
+      <div class="tc-fields tc-keep-2">
+        <div class="tc-field">
+          <label for="dec-hours">Uren</label>
+          <input id="dec-hours" data-field="hours" type="text" inputmode="numeric" value="7" maxlength="6" autocomplete="off" aria-describedby="dec-msg" />
+        </div>
+        <div class="tc-field">
+          <label for="dec-minutes">Minuten</label>
+          <input id="dec-minutes" data-field="minutes" type="text" inputmode="numeric" value="45" maxlength="4" autocomplete="off" aria-describedby="dec-msg" />
+        </div>
+      </div>
+      <p class="tc-msg" id="dec-msg" data-out="msg" role="alert"></p>
+      <div class="tc-result" aria-live="polite">
+        <p class="tc-result-label">In decimalen</p>
+        <p class="tc-result-total"><span data-out="decimal">{formatDecimalHours(toDecimal)}</span><span class="tc-result-unit">uur</span></p>
+        <p class="tc-result-sub" data-out="sub">{formatHM(toDecimal)} uur = {formatMinutesCount(toDecimal)} minuten</p>
+      </div>
+    </form>
+
+    <form class="tc-pane" data-form="to-clock" novalidate>
+      <h2 class="tc-title">Decimalen naar uren en minuten</h2>
+      <p class="tc-intro">Vul een decimaal getal in, zoals 7,3.</p>
+      <div class="tc-fields tc-one">
+        <div class="tc-field">
+          <label for="clock-decimal">Decimale uren</label>
+          <input id="clock-decimal" data-field="decimal" type="text" inputmode="decimal" value="7,3" maxlength="10" autocomplete="off" aria-describedby="clock-msg" />
+        </div>
+      </div>
+      <p class="tc-msg" id="clock-msg" data-out="msg" role="alert"></p>
+      <div class="tc-result" aria-live="polite">
+        <p class="tc-result-label">In uren en minuten</p>
+        <p class="tc-result-total"><span data-out="clock">{formatHM(toClock)}</span><span class="tc-result-unit">uur</span></p>
+        <p class="tc-result-sub" data-out="sub">{formatHoursInWords(toClock)} = {formatMinutesCount(toClock)} minuten</p>
+      </div>
+    </form>
+  </div>
+  <noscript><p class="tc-noscript">Zet JavaScript aan om zelf te rekenen. Zonder rekenhulp: deel de minuten door 60 voor decimalen, of vermenigvuldig het deel achter de komma met 60 voor minuten.</p></noscript>
+</section>
+
+<script>
+  import { formatDecimalHours, formatHM, formatHoursInWords, formatMinutesCount, hoursAndMinutes } from '../lib/work-hours.mjs';
+  import { decimalHoursToMinutes } from '../lib/rekentools.mjs';
+
+  const root = document.querySelector<HTMLElement>('[data-decimal-converter]');
+  if (root) {
+    const toDecimal = root.querySelector<HTMLFormElement>('[data-form="to-decimal"]')!;
+    const toClock = root.querySelector<HTMLFormElement>('[data-form="to-clock"]')!;
+    const get = (form: HTMLFormElement, name: string) => form.querySelector<HTMLInputElement>(`[data-field="${name}"]`)!;
+    const out = (form: HTMLFormElement, name: string) => form.querySelector<HTMLElement>(`[data-out="${name}"]`)!;
+    let tracked = false;
+
+    function track() {
+      if (tracked) return;
+      tracked = true;
+      document.dispatchEvent(new CustomEvent('uurwerk:conversion', { detail: { name: 'hours_calculator_complete', page: location.pathname, placement: 'uren-naar-decimalen' } }));
+    }
+
+    function showError(form: HTMLFormElement, inputs: HTMLInputElement[], message: string) {
+      inputs.forEach((input) => (message ? input.setAttribute('aria-invalid', 'true') : input.removeAttribute('aria-invalid')));
+      out(form, 'msg').textContent = message;
+    }
+
+    function updateDecimal() {
+      const hours = get(toDecimal, 'hours');
+      const minutes = get(toDecimal, 'minutes');
+      const total = hoursAndMinutes(hours.value, minutes.value);
+      if (total === null || Number.isNaN(total)) {
+        showError(toDecimal, [hours, minutes], total === null ? '' : 'Vul hele of decimale uren en hele minuten in, zoals 7 en 45.');
+        out(toDecimal, 'decimal').textContent = '–';
+        out(toDecimal, 'sub').textContent = '';
+        return false;
+      }
+      showError(toDecimal, [hours, minutes], '');
+      out(toDecimal, 'decimal').textContent = formatDecimalHours(total);
+      out(toDecimal, 'sub').textContent = `${formatHM(total)} uur = ${formatMinutesCount(total)} minuten`;
+      return true;
+    }
+
+    function updateClock() {
+      const input = get(toClock, 'decimal');
+      const total = decimalHoursToMinutes(input.value);
+      if (total === null || Number.isNaN(total)) {
+        showError(toClock, [input], total === null ? '' : 'Vul een getal in, zoals 7,3 of 7.3.');
+        out(toClock, 'clock').textContent = '–';
+        out(toClock, 'sub').textContent = '';
+        return false;
+      }
+      showError(toClock, [input], '');
+      out(toClock, 'clock').textContent = formatHM(total);
+      out(toClock, 'sub').textContent = `${formatHoursInWords(total)} = ${formatMinutesCount(total)} minuten`;
+      return true;
+    }
+
+    toDecimal.addEventListener('input', () => { if (updateDecimal()) track(); });
+    toClock.addEventListener('input', () => { if (updateClock()) track(); });
+    [toDecimal, toClock].forEach((form) => form.addEventListener('submit', (event) => event.preventDefault()));
+    updateDecimal();
+    updateClock();
+    root.dataset.ready = 'true';
+  }
+</script>

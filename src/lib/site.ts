@@ -182,11 +182,40 @@ export const RELATED_GUIDES: Record<string, string[]> = {
   'online-urenregistratie': ['tijdschrijven', 'urenregistratie-app-gratis', 'urenregistratie-software', 'tijdregistratie'],
 };
 
+/** De gratis rekentools: één pagina per rekenvraag. Volgorde = volgorde in menu's. */
+export const CALCULATORS = [
+  { label: 'Uren berekenen', href: '/uren-berekenen/' },
+  { label: 'Tijd optellen', href: '/tijd-optellen/' },
+  { label: 'Uren naar decimalen', href: '/uren-naar-decimalen/' },
+  { label: 'Uurtarief berekenen', href: '/uurtarief-berekenen/' },
+  { label: 'Werkdagen 2027', href: '/werkdagen-2027/' },
+] as const;
+
 export const TOOLS = [
   {
     title: 'Uren berekenen: gratis urencalculator',
     href: '/uren-berekenen/',
     description: 'Bereken gewerkte uren met begin- en eindtijd en pauze, tel een week op (ook nachtdiensten) en zie uren:minuten, decimalen, overuren en bruto bedrag. Ook tijd optellen en aftrekken.',
+  },
+  {
+    title: 'Tijd optellen: uren en minuten bij elkaar optellen',
+    href: '/tijd-optellen/',
+    description: 'Tel uren en minuten bij elkaar op of trek ze af, met het totaal in uren:minuten, decimale uren en minuten.',
+  },
+  {
+    title: 'Uren naar decimalen omrekenen',
+    href: '/uren-naar-decimalen/',
+    description: 'Reken uren en minuten om naar decimale uren en terug, met een omrekentabel van minuten naar decimalen.',
+  },
+  {
+    title: 'Uurtarief berekenen voor zzp’ers',
+    href: '/uurtarief-berekenen/',
+    description: 'Bereken je minimale uurtarief uit gewenst inkomen, kosten en declarabele uren, en zie of je werkweek boven 1.225 uur uitkomt.',
+  },
+  {
+    title: 'Werkdagen 2027: per maand en per jaar',
+    href: '/werkdagen-2027/',
+    description: 'Hoeveel werkdagen en werkuren heeft 2027 per maand en per jaar, en hoeveel declarabele uren houd je als zzp’er over?',
   },
   {
     title: 'Urencriterium berekenen',

@@ -1,0 +1,133 @@
+---
+import Tool from '../layouts/Tool.astro';
+import RateCalculator from '../components/RateCalculator.astro';
+import Icon from '../components/Icon.astro';
+import { breadcrumbSchema, faqSchema, webApplicationSchema, type FaqEntry } from '../lib/schema';
+import { formatEuro } from '../lib/work-hours.mjs';
+import { URENCRITERIUM, hourlyRate } from '../lib/rekentools.mjs';
+
+const path = '/uurtarief-berekenen/';
+const title = 'Uurtarief berekenen als zzp’er: gratis rekenhulp | Uurwerk';
+const description = 'Bereken je zzp uurtarief uit gewenst inkomen, zakelijke kosten en declarabele uren. Met rekenvoorbeeld, uitleg over declarabiliteit en het urencriterium van 1.225 uur.';
+const datePublished = '2026-12-21';
+const dateModified = '2026-12-21';
+
+const URENCRITERIUM_SOURCE = 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/inkomstenbelasting_voor_ondernemers/voorwaarden_urencriterium';
+const number = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1 });
+const base = { incomeCents: 6_000_000, costsCents: 1_000_000, weeks: 46, hoursPerWeek: 40 };
+const example = hourlyRate({ ...base, billablePercent: 60 });
+const scenarios = [50, 60, 70].map((billablePercent) => ({ billablePercent, ...hourlyRate({ ...base, billablePercent }) }));
+const rateWithVat = Math.round((example.rateCents * 121) / 100);
+const criterionPerWeek = number.format(URENCRITERIUM / base.weeks);
+
+const faq: FaqEntry[] = [
+  { question: 'Hoe bereken ik mijn uurtarief als zzp’er?', answer: `Tel je gewenste inkomen en je zakelijke kosten per jaar op en deel dat door het aantal uren dat je kunt factureren. Met € 60.000 inkomen, € 10.000 kosten en ${number.format(example.billableHours)} declarabele uren is je minimale uurtarief ${formatEuro(example.rateCents)} exclusief btw.` },
+  { question: 'Hoeveel declarabele uren heeft een zzp’er per jaar?', answer: `Dat hangt af van je vak, maar zelden alle gewerkte uren. Administratie, acquisitie en reistijd factureer je meestal niet. Werk je 46 weken van 40 uur en is 60% declarabel, dan factureer je ${number.format(example.billableHours)} uur per jaar. De werkdagen per jaar staan op <a href="/werkdagen-2027/">werkdagen 2027</a>.` },
+  { question: 'Is mijn uurtarief inclusief of exclusief btw?', answer: `Een uurtarief voor zakelijke klanten noem je meestal exclusief btw. De btw draag je af aan de Belastingdienst; het is geen inkomen. Bij het algemene tarief van 21% wordt ${formatEuro(example.rateCents)} inclusief btw ${formatEuro(rateWithVat)}.` },
+  { question: 'Wat neem ik mee in mijn kosten?', answer: 'Alle zakelijke kosten die je zelf betaalt: bijvoorbeeld software, telefoon, verzekeringen, werkplek, opleiding en vervoer. Veel zzp’ers rekenen ook hun pensioeninleg en een arbeidsongeschiktheidsverzekering (AOV) mee, omdat geen werkgever die betaalt.' },
+  { question: 'Wat heeft mijn uurtarief met het urencriterium te maken?', answer: `Voor het urencriterium telt de Belastingdienst alle uren die je aan je onderneming besteedt, niet alleen declarabele uren. De grens is ${number.format(URENCRITERIUM)} uur per kalenderjaar. Rek je je uurtarief op door minder te werken, controleer dan of je gewerkte uren boven die grens blijven.` },
+  { question: 'Is het inkomen in de rekenhulp netto of bruto?', answer: 'Bruto: het is je winst vóór inkomstenbelasting en premies. Wat je netto overhoudt, hangt af van je aftrekposten en je persoonlijke situatie. De rekenhulp rekent geen belasting uit.' },
+];
+
+const schemas = [
+  webApplicationSchema({
+    name: 'Uurtarief berekenen voor zzp’ers',
+    description,
+    path,
+    datePublished,
+    dateModified,
+    featureList: [
+      'Minimaal uurtarief uit gewenst inkomen en zakelijke kosten',
+      'Declarabele uren per jaar uit werkweken, uren per week en declarabel percentage',
+      'Uurtarief exclusief en inclusief 21% btw',
+      'Vergelijking van gewerkte uren met het urencriterium van 1.225 uur',
+    ],
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: '/' },
+    { name: 'Uurtarief berekenen', url: path },
+  ]),
+  faqSchema(faq),
+];
+
+const toc = [
+  { href: '#rekenmachine', label: 'Rekenhulp uurtarief' },
+  { href: '#zo-reken-je', label: 'Zo bereken je je uurtarief' },
+  { href: '#declarabele-uren', label: 'Declarabele uren' },
+  { href: '#urencriterium', label: 'Uurtarief en urencriterium' },
+  { href: '#kosten', label: 'Kosten en btw' },
+  { href: '#veelgestelde-vragen', label: 'Veelgestelde vragen' },
+];
+
+const related = [
+  { href: '/urenregistratie-zzp/', label: 'Urenregistratie voor zzp’ers' },
+  { href: '/tijdschrijven/', label: 'Tijdschrijven en declarabiliteit' },
+  { href: '/uren-factureren/', label: 'Uren factureren' },
+  { href: '/urencriterium/', label: 'Urencriterium zzp' },
+];
+
+const facts = [
+  { icon: 'check', text: 'Gratis, zonder account' },
+  { icon: 'briefcase', text: 'Voor zzp’ers en freelancers' },
+  { icon: 'shield-check', text: 'Rekent in je browser' },
+];
+---
+
+<Tool
+  title={title}
+  description={description}
+  schemas={schemas}
+  path={path}
+  crumb="Uurtarief berekenen"
+  eyebrow="Gratis rekenhulp voor zzp’ers"
+  h1="Uurtarief berekenen als zzp’er"
+  lead={`Je minimale uurtarief is je gewenste inkomen plus je zakelijke kosten, gedeeld door het aantal uren dat je per jaar factureert. Wil je € 60.000 verdienen, heb je € 10.000 kosten en factureer je ${number.format(example.billableHours)} uur, dan is dat € 70.000 ÷ ${number.format(example.billableHours)} = ${formatEuro(example.rateCents)} per uur exclusief btw.`}
+  facts={facts}
+  calcLabel="Uurtarief berekenen"
+  dateModified={dateModified}
+  faq={faq}
+  toc={toc}
+  related={related}
+  ctaTitle="Weet welke uren je factureert"
+  ctaText="Met Uurwerk voor iPhone registreer je uren per klant en project, met een eigen tarief. Open uren zet je om in een conceptfactuur. Urenregistratie en conceptfacturen zijn gratis; voor facturen versturen is Pro nodig."
+>
+  <RateCalculator slot="calc" />
+
+  <h2 id="zo-reken-je">Zo bereken je je uurtarief als zzp’er</h2>
+  <p>Een zzp-tarief is hoger dan het uurloon van een werknemer met hetzelfde inkomen. Je betaalt zelf je kosten, je pensioen en je verzekeringen, en je kunt niet elk gewerkt uur factureren. Reken daarom in drie stappen:</p>
+  <ol>
+    <li><strong>Benodigde omzet:</strong> tel je gewenste inkomen vóór belasting en je zakelijke kosten per jaar op.</li>
+    <li><strong>Declarabele uren:</strong> neem je werkweken × uren per week, en daarvan het deel dat je aan klanten factureert.</li>
+    <li><strong>Uurtarief:</strong> deel de benodigde omzet door je declarabele uren.</li>
+  </ol>
+  <p class="callout formula"><Icon name="calculator" size={20} /><span><strong>Uurtarief = (inkomen + kosten) ÷ declarabele uren</strong></span></p>
+  <p>Rekenvoorbeeld: je wilt € 60.000 per jaar verdienen en hebt € 10.000 kosten, samen € 70.000. Je werkt 46 weken van 40 uur, dat is {number.format(example.workedHours)} uur. Daarvan is 60% declarabel: {number.format(example.billableHours)} uur. Je minimale uurtarief is € 70.000 ÷ {number.format(example.billableHours)} = <strong>{formatEuro(example.rateCents)}</strong> exclusief btw. De rekenhulp rondt naar boven af op centen, zodat je het doel altijd haalt.</p>
+
+  <h2 id="declarabele-uren">Hoeveel uren kun je factureren?</h2>
+  <p>Het declarabele deel heeft de grootste invloed op je tarief. Uren voor administratie, offertes, acquisitie, bijscholing en reistijd zijn werk, maar meestal niet factureerbaar. Bij hetzelfde inkomen en dezelfde kosten verandert je minimale tarief zo:</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Uurtarief bij verschillende declarabiliteit">
+    <table>
+      <caption>€ 70.000 omzet nodig, 46 weken van 40 uur</caption>
+      <thead><tr><th scope="col">Declarabel</th><th scope="col" class="num">Declarabele uren</th><th scope="col" class="num">Minimaal uurtarief</th></tr></thead>
+      <tbody>
+        {scenarios.map((row) => (<tr><td>{row.billablePercent}%</td><td class="num">{number.format(row.billableHours)}</td><td class="num strong">{formatEuro(row.rateCents)}</td></tr>))}
+      </tbody>
+    </table>
+  </div>
+  <p>Je eigen declarabiliteit ken je pas als je al je uren bijhoudt, ook de uren die je niet factureert. Hoe je dat berekent, lees je bij <a href="/tijdschrijven/">tijdschrijven</a>. Hoeveel werkdagen er in een jaar zitten, staat op <a href="/werkdagen-2027/">werkdagen 2027</a>.</p>
+
+  <h2 id="urencriterium">Uurtarief en het urencriterium van 1.225 uur</h2>
+  <p>Voor ondernemersaftrek zoals de zelfstandigenaftrek moet je minimaal {number.format(URENCRITERIUM)} uur per kalenderjaar aan je onderneming besteden. Daarvoor tellen alle uren mee, ook niet-declarabele uren zoals administratie en acquisitie (<a href={URENCRITERIUM_SOURCE} rel="noopener nofollow">Belastingdienst</a>). Bij 46 werkweken is dat gemiddeld {criterionPerWeek} uur per week.</p>
+  <p>Een hoger tarief met minder werkuren kan dus gevolgen hebben voor je aftrek. De rekenhulp laat zien of je gewerkte uren boven de {number.format(URENCRITERIUM)} uur uitkomen. Dat is een planning, geen beoordeling: lees wat meetelt bij het <a href="/urencriterium/">urencriterium voor zzp’ers</a>.</p>
+
+  <h2 id="kosten">Kosten en btw in je tarief</h2>
+  <ul>
+    <li><strong>Zakelijke kosten:</strong> software, telefoon, verzekeringen, werkplek, vervoer, opleiding en een buffer voor stille periodes.</li>
+    <li><strong>Pensioen en AOV:</strong> als zzp’er bouw je zelf pensioen op en regel je zelf een verzekering tegen arbeidsongeschiktheid. Reken die bedragen mee in je kosten.</li>
+    <li><strong>Btw:</strong> je tarief voor zakelijke klanten is meestal exclusief btw. Bij het algemene tarief van 21% wordt {formatEuro(example.rateCents)} inclusief btw {formatEuro(rateWithVat)}.</li>
+  </ul>
+  <p class="source-note">Deze pagina is een rekenvoorbeeld, geen financieel of fiscaal advies. Voor je eigen situatie kun je terecht bij een boekhouder of de Belastingdienst.</p>
+
+  <h2 id="uurwerk">Bijhouden welke uren je factureert</h2>
+  <p>In <a href="/">Uurwerk, de urenregistratie-app voor iPhone</a>, registreer je uren met een timer of handmatig, per klant en project, met een eigen tarief. Zo zie je hoeveel uur je werkt en hoeveel je kunt factureren. Open uren zet je om in een conceptfactuur; voor facturen versturen is <a href="/urenregistratie-app-gratis/">Uurwerk Pro</a> nodig.</p>
+</Tool>

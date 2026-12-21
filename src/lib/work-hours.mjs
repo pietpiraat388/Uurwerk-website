@@ -87,6 +87,17 @@ function normalizeNumber(input) {
   return /^\d+(\.\d+)?$/.test(value) ? value : NaN;
 }
 
+/**
+ * Een aantal uren: 7,75, 7.75 of 7.125. Anders dan bij bedragen is een punt zonder komma
+ * altijd een decimaalteken, want 7.125 uur bedoelt niemand als 7125 uur.
+ * Geeft null voor leeg en NaN voor ongeldig of negatief.
+ */
+export function parseHours(input) {
+  const value = clean(input).replace(/\s/g, '');
+  if (!value.includes(',') && /^\d+\.\d+$/.test(value)) return Number(value);
+  return parseNumber(value);
+}
+
 /** Bedrag in euro naar hele centen, zonder afrondingsfouten van kommagetallen. */
 export function parseMoneyToCents(input) {
   const value = normalizeNumber(input);
@@ -108,7 +119,7 @@ export function parseHoursAmount(input) {
     const minutes = Number(hm[2]);
     return minutes > 59 ? NaN : Number(hm[1]) * 60 + minutes;
   }
-  const hours = parseNumber(value);
+  const hours = parseHours(value);
   return hours === null || Number.isNaN(hours) ? hours : Math.round(hours * 60);
 }
 
@@ -117,7 +128,7 @@ export function parseHoursAmount(input) {
  * Lege velden tellen als 0; zijn beide leeg, dan is de regel leeg (null).
  */
 export function hoursAndMinutes(hoursInput, minutesInput) {
-  const hours = parseNumber(hoursInput);
+  const hours = parseHours(hoursInput);
   const minutesValue = clean(minutesInput);
   const minutes = minutesValue === '' ? null : /^\d+$/.test(minutesValue) ? Number(minutesValue) : NaN;
   if (hours === null && minutes === null) return null;

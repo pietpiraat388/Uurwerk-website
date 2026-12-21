@@ -1,0 +1,125 @@
+---
+import '../styles/tool-calc.css';
+import { URENCRITERIUM, yearPlan } from '../lib/rekentools.mjs';
+
+interface Props {
+  year: number;
+  /** Jaren in de keuzelijst. */
+  years: number[];
+}
+
+const { year, years } = Astro.props;
+const DEFAULTS = { minutesPerDay: 480, vacationDays: 25, billablePercent: 60 };
+const start = yearPlan({ year, ...DEFAULTS });
+const hoursFormat = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1 });
+const hours = (minutes: number) => hoursFormat.format(minutes / 60);
+---
+
+<section class="tc" id="rekenmachine" aria-label="Werkdagen en werkuren berekenen" data-calculator data-workdays-calculator data-urencriterium={URENCRITERIUM}>
+  <div class="tc-grid">
+    <form novalidate data-form="workdays">
+      <h2 class="tc-title">Jouw werkuren in <span data-out="title-year">{year}</span></h2>
+      <p class="tc-intro">Werkdagen zijn maandag tot en met vrijdag zonder feestdagen. Haal je vakantie eraf en zie je werkuren en declarabele uren.</p>
+      <div class="tc-fields">
+        <div class="tc-field">
+          <label for="wd-year">Jaar</label>
+          <select id="wd-year" data-field="year">
+            {years.map((option) => (<option value={option} selected={option === year}>{option}</option>))}
+          </select>
+        </div>
+        <div class="tc-field">
+          <label for="wd-hours">Uren per werkdag</label>
+          <input id="wd-hours" data-field="hours" type="text" inputmode="decimal" value="8" maxlength="5" autocomplete="off" aria-describedby="wd-msg" />
+          <span class="tc-help">Bij 36 uur per week: 7,2</span>
+        </div>
+        <div class="tc-field">
+          <label for="wd-vacation">Vrije dagen</label>
+          <input id="wd-vacation" data-field="vacation" type="text" inputmode="numeric" value={String(DEFAULTS.vacationDays)} maxlength="3" autocomplete="off" aria-describedby="wd-msg" />
+          <span class="tc-help">Vakantie en andere vrije werkdagen</span>
+        </div>
+        <div class="tc-field">
+          <label for="wd-billable">Declarabel deel</label>
+          <div class="tc-affix"><input id="wd-billable" data-field="billable" type="text" inputmode="decimal" value={String(DEFAULTS.billablePercent)} maxlength="5" autocomplete="off" aria-describedby="wd-msg" /><span class="tc-affix-text">%</span></div>
+          <span class="tc-help">Voor zzp'ers: uren die je factureert</span>
+        </div>
+      </div>
+      <label class="tc-check"><input type="checkbox" data-field="optional" /> <span>Ook vrij op Goede Vrijdag en Bevrijdingsdag (5 mei)</span></label>
+      <p class="tc-msg" id="wd-msg" data-out="msg" role="alert"></p>
+    </form>
+
+    <div class="tc-result" aria-live="polite">
+      <p class="tc-result-label">Werkuren per jaar</p>
+      <p class="tc-result-total"><span data-out="worked">{hours(start.workedMinutes)}</span><span class="tc-result-unit">uur</span></p>
+      <p class="tc-result-sub"><strong data-out="available">{start.available}</strong> werkdagen na vrije dagen</p>
+      <dl class="tc-result-list">
+        <div><dt>Werkdagen in <span data-out="year">{year}</span></dt><dd data-out="workdays">{start.workdays}</dd></div>
+        <div><dt>Feestdagen op een werkdag</dt><dd data-out="holidays">{start.holidays}</dd></div>
+        <div><dt>Declarabele uren</dt><dd data-out="billable">{hours(start.billableMinutes)}</dd></div>
+      </dl>
+      <p class="tc-verdict" data-out="verdict">Dat is {hours(start.urencriteriumMargin)} uur meer dan de {hoursFormat.format(URENCRITERIUM)} uur van het urencriterium.</p>
+    </div>
+  </div>
+  <noscript><p class="tc-noscript">Zet JavaScript aan om zelf te rekenen. Zonder rekenhulp: werkdagen min vrije dagen, maal je uren per dag.</p></noscript>
+</section>
+
+<script>
+  import { parseHoursAmount, parseNumber } from '../lib/work-hours.mjs';
+  import { yearPlan } from '../lib/rekentools.mjs';
+
+  const root = document.querySelector<HTMLElement>('[data-workdays-calculator]');
+  if (root) {
+    const form = root.querySelector<HTMLFormElement>('[data-form="workdays"]')!;
+    const field = <T extends HTMLElement = HTMLInputElement>(name: string) => form.querySelector<T>(`[data-field="${name}"]`)!;
+    const out = (name: string) => root.querySelector<HTMLElement>(`[data-out="${name}"]`)!;
+    const hoursFormat = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1 });
+    const hours = (minutes: number) => hoursFormat.format(minutes / 60);
+    const criterion = Number(root.dataset.urencriterium);
+    let tracked = false;
+
+    function fail(input: HTMLInputElement, message: string) {
+      input.setAttribute('aria-invalid', 'true');
+      out('msg').textContent = message;
+      ['worked', 'available', 'workdays', 'holidays', 'billable'].forEach((name) => { out(name).textContent = '–'; });
+      out('verdict').textContent = '';
+      return false;
+    }
+
+    function update() {
+      const hoursInput = field('hours');
+      const vacationInput = field('vacation');
+      const billableInput = field('billable');
+      [hoursInput, vacationInput, billableInput].forEach((input) => input.removeAttribute('aria-invalid'));
+      out('msg').textContent = '';
+      const year = Number(field<HTMLSelectElement>('year').value);
+      const minutesPerDay = parseHoursAmount(hoursInput.value);
+      const vacation = vacationInput.value.trim() === '' ? 0 : /^\d{1,3}$/.test(vacationInput.value.trim()) ? Number(vacationInput.value.trim()) : NaN;
+      const percent = billableInput.value.trim() === '' ? 100 : parseNumber(billableInput.value);
+      if (minutesPerDay === null || Number.isNaN(minutesPerDay) || minutesPerDay <= 0 || minutesPerDay > 24 * 60) return fail(hoursInput, 'Vul je uren per werkdag in, zoals 8 of 7,2.');
+      if (Number.isNaN(vacation)) return fail(vacationInput, 'Vul het aantal vrije dagen in als heel getal.');
+      if (percent === null || Number.isNaN(percent) || percent < 0 || percent > 100) return fail(billableInput, 'Vul een percentage van 0 tot en met 100 in.');
+      const plan = yearPlan({ year, minutesPerDay, vacationDays: vacation, optionalOff: field('optional').checked, billablePercent: percent });
+      out('year').textContent = String(year);
+      out('title-year').textContent = String(year);
+      out('worked').textContent = hours(plan.workedMinutes);
+      out('available').textContent = String(plan.available);
+      out('workdays').textContent = String(plan.workdays);
+      out('holidays').textContent = String(plan.holidays);
+      out('billable').textContent = hours(plan.billableMinutes);
+      const margin = plan.urencriteriumMargin;
+      out('verdict').textContent = margin >= 0
+        ? `Dat is ${hours(margin)} uur meer dan de ${hoursFormat.format(criterion)} uur van het urencriterium.`
+        : `Dat is ${hours(-margin)} uur minder dan de ${hoursFormat.format(criterion)} uur van het urencriterium.`;
+      return true;
+    }
+
+    form.addEventListener('input', () => {
+      if (update() && !tracked) {
+        tracked = true;
+        document.dispatchEvent(new CustomEvent('uurwerk:conversion', { detail: { name: 'hours_calculator_complete', page: location.pathname, placement: 'werkdagen' } }));
+      }
+    });
+    form.addEventListener('submit', (event) => event.preventDefault());
+    update();
+    root.dataset.ready = 'true';
+  }
+</script>

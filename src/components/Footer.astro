@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import appIcon from '../assets/app-icon.png';
-import { GUIDES, SITE, guideUrl } from '../lib/site';
+import { CALCULATORS, GUIDES, SITE, guideUrl } from '../lib/site';
 import Icon from './Icon.astro';
 
 const year = new Date().getFullYear();
@@ -29,7 +29,6 @@ const year = new Date().getFullYear();
         <h3>Website</h3>
         <ul>
           <li><a href="/">Urenregistratie app voor iPhone</a></li>
-          <li><a href="/uren-berekenen/">Uren berekenen (urencalculator)</a></li>
           <li><a href="/#functies">Functies</a></li>
           <li><a href="/#hoe-het-werkt">Hoe het werkt</a></li>
           <li><a href="/#screenshots">Screenshots</a></li>
@@ -40,6 +39,15 @@ const year = new Date().getFullYear();
           <li><a href="/voorwaarden/">Algemene voorwaarden</a></li>
           <li><a href="/urenregistratie-app-gratis/">Gratis en Uurwerk Pro</a></li>
           <li><a href={SITE.appStoreUrl} rel="noopener">App Store</a></li>
+        </ul>
+      </nav>
+
+      <nav aria-label="Gratis rekentools" class="footer-tools">
+        <h3>Gratis rekentools</h3>
+        <ul>
+          {CALCULATORS.map((tool) => (
+            <li><a href={tool.href}>{tool.label}</a></li>
+          ))}
         </ul>
       </nav>
 
@@ -94,8 +102,9 @@ const year = new Date().getFullYear();
     grid-template-columns: 300px 260px minmax(0, 1fr);
     grid-template-areas:
       'brand site guides'
-      'brand sources guides';
-    grid-template-rows: auto 1fr;
+      'tools site guides'
+      'tools sources guides';
+    grid-template-rows: auto auto 1fr;
     column-gap: 40px;
     row-gap: 40px;
   }
@@ -114,6 +123,10 @@ const year = new Date().getFullYear();
 
   .footer-sources {
     grid-area: sources;
+  }
+
+  .footer-tools {
+    grid-area: tools;
   }
 
   .brand {
@@ -228,6 +241,7 @@ const year = new Date().getFullYear();
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       grid-template-areas:
         'brand brand'
+        'site tools'
         'site sources'
         'guides guides';
       grid-template-rows: auto;
@@ -244,6 +258,7 @@ const year = new Date().getFullYear();
       grid-template-areas:
         'brand'
         'site'
+        'tools'
         'guides'
         'sources';
     }

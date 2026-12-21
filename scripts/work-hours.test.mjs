@@ -173,6 +173,7 @@ test('hours and minutes fields, with decimal hours', () => {
   assert.equal(hoursAndMinutes('7.75', ''), 465);
   assert.equal(hoursAndMinutes('', '90'), 90);
   assert.equal(hoursAndMinutes('0,33', ''), 20);
+  assert.equal(hoursAndMinutes('7.125', ''), 428);
   assert.equal(hoursAndMinutes('', ''), null);
   assert.ok(Number.isNaN(hoursAndMinutes('7:45', '')));
   assert.ok(Number.isNaN(hoursAndMinutes('7', '4,5')));
@@ -182,6 +183,7 @@ test('norm hours as whole, decimal or hours:minutes', () => {
   assert.equal(parseHoursAmount('8'), 480);
   assert.equal(parseHoursAmount('40 uur'), 2400);
   assert.equal(parseHoursAmount('7,6'), 456);
+  assert.equal(parseHoursAmount('7.125'), 428);
   assert.equal(parseHoursAmount('7:36'), 456);
   assert.equal(parseHoursAmount('7u36'), 456);
   assert.equal(parseHoursAmount('38u'), 2280);
