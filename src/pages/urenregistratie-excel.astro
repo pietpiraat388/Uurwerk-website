@@ -3,7 +3,7 @@ import Guide from '../layouts/Guide.astro';
 import DownloadTiles from '../components/DownloadTiles.astro';
 import type { FaqEntry } from '../lib/schema';
 const faq: FaqEntry[] = [
-  { question: 'Is er een gratis Excel-template voor urenregistratie?', answer: 'Ja. Download op deze pagina een leeg Excel-sjabloon en een ingevuld voorbeeld, zonder account of e-mailadres. De bestanden zijn bedoeld voor het registreren van uren per opdrachtgever. Je kunt ook het printbare PDF-sjabloon gebruiken.' },
+  { question: 'Is er een gratis Excel-template voor urenregistratie?', answer: 'Ja. Download op deze pagina een leeg Excel-sjabloon en een ingevuld voorbeeld, zonder account of e-mailadres. Wil je begin- en eindtijden laten uitrekenen of meerdere klanten in één lijst bijhouden, bouw dan met de stappen en formules op deze pagina je eigen urenregistratie.' },
   { question: 'Welke formule gebruik ik voor urenregistratie in Excel?', answer: 'Bij een begintijd in B2, eindtijd in C2 en pauze in minuten in D2 gebruik je voor een werkblok op dezelfde dag: =(C2-B2)*24-D2/60. Geef de resultaatcel een getalnotatie, bijvoorbeeld 0,00. Controleer dat de eindtijd na de begintijd ligt.' },
   { question: 'Hoe tel ik meer dan 24 uur op in Excel?', answer: 'Werk je met tijdwaarden, geef de totaalcel de aangepaste notatie [u]:mm in Nederlandstalige Excel, of [h]:mm in Engelstalige Excel. Werk je met decimale uren zoals 7,5, gebruik dan gewoon een som en getalnotatie. Meng die twee manieren niet door elkaar.' },
   { question: 'Hoe houd ik overuren bij in Excel?', answer: 'Zet je afgesproken uren per dag in een vaste cel of gebruik het getal direct. Met werkuren in E2 en een werkdag van 8 uur geeft =MAX(0;E2-8) de overuren van die dag. Tel de kolom op voor je weektotaal. Of die uren worden uitbetaald of gecompenseerd, volgt uit je contract of cao.' },
@@ -13,21 +13,11 @@ const faq: FaqEntry[] = [
   { question: 'Kan ik het Excel-bestand importeren in Uurwerk?', answer: 'Deze templates zijn losse website-downloads. Er wordt geen Excel-import in Uurwerk aangeboden op deze website. Bij een overstap bewaar je je oude bestand en begin je op een afgesproken datum met registreren in de app.' },
 ];
 ---
-<Guide slug="urenregistratie-excel" metaTitle="Urenregistratie Excel: gratis template + formules | Uurwerk"
-  description="Download een gratis Excel-template voor urenregistratie of bouw zelf een urenlijst. Met voorbeeldweek, formules voor pauzes, overuren en totalen per klant."
-  h1="Urenregistratie in Excel: gratis template, voorbeeld en formules"
-  answer="In Excel houd je uren bij met één regel per werkblok: datum, begin, einde, pauze, klant en omschrijving. Een formule rekent de werkuren uit en een som geeft je week- of maandtotaal. Hieronder download je een gratis template en zie je stap voor stap hoe je zelf een urenregistratie in Excel maakt, met een ingevulde voorbeeldweek."
-  datePublished="2026-09-19" dateModified="2026-11-12" faq={faq}>
-  <section class="download-card" id="downloads" aria-labelledby="download-title" data-placement="excel-guide">
-    <h2 id="download-title">Download je gratis urenregistratie-template</h2>
-    <p>Begin met het lege bestand of bekijk eerst hoe een ingevulde urenstaat eruitziet. De voorbeelden bevatten fictieve gegevens.</p>
-    <DownloadTiles items={[
-      { href: '/downloads/urenstaat-sjabloon.xlsx', download: true, label: 'Excel-template downloaden', icon: 'file-spreadsheet', primary: true },
-      { href: '/downloads/urenstaat-voorbeeld.xlsx', download: true, label: 'Ingevuld Excel-voorbeeld', icon: 'sheet' },
-      { href: '/downloads/urenstaat-sjabloon.pdf', download: true, label: 'Printbaar PDF-sjabloon', icon: 'printer' },
-    ]} />
-    <p class="download-note">Dit zijn bestanden voor je eigen administratie, geen export uit de Uurwerk-app. Het sjabloon is een urenstaat per opdrachtgever: je vult datum, werkzaamheden, uren en tarief in en Excel rekent de bedragen uit. Lees bij <a href="/urenstaat-maken/">urenstaat maken</a> de invulinstructies.</p>
-  </section>
+<Guide slug="urenregistratie-excel" metaTitle="Urenregistratie in Excel maken: formules en voorbeeld | Uurwerk"
+  description="Bouw je eigen urenregistratie in Excel: kolommen, formules voor werkuren, pauzes, overuren en totalen per klant (SOM.ALS), met een ingevulde voorbeeldweek en gratis template."
+  h1="Urenregistratie in Excel maken: formules, voorbeeld en template"
+  answer="In Excel houd je uren bij met één regel per werkblok: datum, begin, einde, pauze, klant en omschrijving. De formule =(C2-B2)*24-D2/60 rekent de werkuren van een regel uit, SOM geeft je week- of maandtotaal en SOM.ALS het totaal per klant. Hieronder bouw je die lijst stap voor stap na, met een ingevulde voorbeeldweek; een kant-en-klaar template kun je ook downloaden."
+  datePublished="2026-09-19" dateModified="2026-12-21" faq={faq}>
 
   <h2>Urenregistratie maken in Excel: stap voor stap</h2>
   <p>Wil je begin- en eindtijden laten uitrekenen of uren van meerdere klanten in één bestand bijhouden, bouw dan je eigen urenlijst. Dat kost een kwartier:</p>
@@ -56,6 +46,16 @@ const faq: FaqEntry[] = [
     </tbody>
   </table></div>
   <p>Klant A komt uit op 23,50 uur en klant B op 9,50 uur. Samen is dat het weektotaal van 33 uur. Reken één regel met de hand na voordat je de totalen gebruikt: dinsdag is 9 uur aanwezig min 45 minuten pauze, dus 8,25 uur.</p>
+
+  <section class="download-card" id="downloads" aria-labelledby="download-title" data-placement="excel-guide">
+    <h2 id="download-title">Gratis Excel-template downloaden</h2>
+    <p>Geen tijd om zelf een lijst te bouwen? Het template is een urenstaat per opdrachtgever: je vult datum, werkzaamheden, uren en tarief in en Excel rekent de bedragen uit. De voorbeelden bevatten fictieve gegevens.</p>
+    <DownloadTiles items={[
+      { href: '/downloads/urenstaat-sjabloon.xlsx', download: true, label: 'Excel-template downloaden', icon: 'file-spreadsheet', primary: true },
+      { href: '/downloads/urenstaat-voorbeeld.xlsx', download: true, label: 'Ingevuld Excel-voorbeeld', icon: 'sheet' },
+    ]} />
+    <p class="download-note">Dit zijn bestanden voor je eigen administratie, geen export uit de Uurwerk-app. Zoek je een printbare urenlijst in PDF of invulinstructies per klant, kijk dan bij <a href="/urenstaat-maken/">urenstaat maken</a>.</p>
+  </section>
 
   <h2>Excel-formules voor werkuren, pauzes en totalen</h2>
   <p>De functienamen hieronder zijn die van Nederlandstalige Excel, met puntkomma&rsquo;s tussen de argumenten. In Engelstalige Excel heten SOM en SOM.ALS <em>SUM</em> en <em>SUMIF</em> en gebruik je meestal komma&rsquo;s.</p>
@@ -105,7 +105,7 @@ const faq: FaqEntry[] = [
     <li><strong>Elke factuur is overtypen.</strong> Tarief, btw en factuurregels staan in een ander bestand.</li>
     <li><strong>Versies raken zoek.</strong> Drie kopieën van hetzelfde bestand zijn lastig te vertrouwen, zeker met een bewaarplicht van zeven jaar.</li>
   </ul>
-  <p>Herken je dit, dan helpt een ander bestandsformaat weinig. Het verschil zit in het moment van invoeren: een app op je telefoon heb je bij je terwijl je werkt. In <a href="/">Uurwerk, de urenregistratie app voor zzp&rsquo;ers</a>, start je een timer of vul je begin, einde en pauze in. De app rekent het totaal uit en koppelt de uren aan een klant met tarief.</p>
+  <p>Herken je dit, dan helpt een ander bestandsformaat weinig. Het verschil zit in het moment van invoeren: een app op je telefoon heb je bij je terwijl je werkt. In <a href="/">Uurwerk, de urenregistratie app voor iPhone</a>, start je een timer of vul je begin, einde en pauze in. De app rekent het totaal uit en koppelt de uren aan een klant met tarief.</p>
   <h3>Overstappen in vijf stappen</h3>
   <ol>
     <li>Bewaar een kopie van je spreadsheet en controleer de totalen.</li>

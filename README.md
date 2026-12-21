@@ -20,7 +20,7 @@ App Store: <https://apps.apple.com/app/id6781654951>.
 | `npm run astro -- dev status` | Status van de achtergrondserver |
 | `npm run astro -- dev logs` | Logs van de achtergrondserver |
 | `npm run astro -- dev stop` | Achtergrondserver stoppen |
-| `npm test` | Rekenregels en grensgevallen van de urencalculator en de urencriteriumcalculator controleren |
+| `npm test` | Rekenregels van de urencalculator en de urencriteriumcalculator, sitemap-lastmod en llms-full.txt controleren |
 | `npm run build` | Productie-build naar `./dist/` |
 | `npm run preview` | Build lokaal bekijken |
 
@@ -36,7 +36,7 @@ src/
   pages/             index + 16 gidsen + urencriterium-alias + over/contact/privacy + 404 + llms.txt
   styles/global.css  Design tokens en basisstijlen
 public/              favicons, og-default.png, robots.txt en downloads
-scripts/             Downloads genereren en rekenregels testen
+scripts/             Downloads genereren, rekenregels testen, sitemap-lastmod en llms-full.txt (seo-build.mjs)
 docs/                SEO-plan, bronnen, meetplan en distributievoorbereiding
 app.md               App Store-analyse (bron voor alle feitelijke claims)
 ```
@@ -64,3 +64,10 @@ Het domein `urenregistreren.com` staat geconfigureerd in `astro.config.mjs` (`si
 Zoekwoorddata, nulmeting en paginakeuzes staan in [het onderzoek van 19 september](docs/seo-geo-2026-09-19.md). `/urenregistratie/` is het centrale gidsenoverzicht. `/urencriterium/` blijft canoniek; `/urencriterium-zzp/` verwijst daarheen. Vercel handelt de permanente HTTP-redirect af via `vercel.json`; op andere statische hosts moet die redirect apart worden ingericht (Astro bouwt een noindex meta-refresh als fallback).
 
 Pro-prijzen staan centraal in `src/lib/site.ts`, bevestigd door de maker. Houd zichtbare antwoorden en JSON-LD gelijk bij prijswijzigingen.
+
+## Technische SEO
+
+- Vercel stuurt URL's zonder slash met een 308 door naar de versie met slash (`trailingSlash` in `vercel.json`); bestanden met een extensie houden hun URL.
+- De sitemap krijgt per pagina een `lastmod` uit de `dateModified` in de paginabron. Pagina's zonder zo'n datum staan in `UNDATED_PAGES` in `scripts/seo-build.mjs`; pas die datum aan als zo'n pagina inhoudelijk verandert.
+- Na de build schrijft `scripts/seo-build.mjs` `/llms-full.txt` met de volledige tekst van alle pagina's; `/llms.txt` blijft de korte index. In `astro dev` bestaat `/llms-full.txt` niet.
+- De 404-pagina heeft geen canonical en staat op noindex.

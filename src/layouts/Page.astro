@@ -6,12 +6,13 @@ interface Props {
   description: string;
   h1: string;
   schemas?: object[];
+  noindex?: boolean;
 }
 
-const { title, description, h1, schemas } = Astro.props;
+const { title, description, h1, schemas, noindex } = Astro.props;
 ---
 
-<Base title={title} description={description} schemas={schemas}>
+<Base title={title} description={description} schemas={schemas} noindex={noindex}>
   <article class="page">
     <header class="article-head">
       <div class="container">
